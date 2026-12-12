@@ -1,0 +1,17 @@
+\textbf{Explanation with Grad-CAM.} Fig.~\ref{fig:gradcam} shows the heat maps of the three branches for correctly and incorrectly classified examples from the test set of split 42. In defective predictions, all three branches focus on the inside of the hazelnut: the CNN highlights the edge and inner regions of the hazelnut, Swin-T, because of its 7$\times$7 resolution, a coarse region covering most of the hazelnut, and DINOv2 smaller and denser regions in the internal structure. In healthy predictions, the DINOv2 maps are markedly diffuse and also spread to the background tokens.
+
+The in-silhouette energy ratios computed for all 637 images in the test sets of the five splits are given in Fig.~\ref{fig:enerji}. While the hazelnut silhouette covers on average 21.6\% of the image, the share of the heat map energy remaining inside the silhouette is on average 50.6\% for the CNN, 55.1\% for Swin-T and 48.1\% for DINOv2; that is, all three branches focus on the hazelnut about 2.3--2.5 times as much as a random map. The ratio is greater than the area share in 68.9\% of the images for the CNN, 90.7\% for Swin-T and 86.2\% for DINOv2. For Swin-T, the Grad-CAM map was entirely zero for 14 images, so these images were excluded from the ratio calculation. By true class, the CNN and Swin-T give very high ratios for healthy hazelnuts and lower ratios for defective ones (CNN: 91.9\% versus 39.4\%; Swin-T: 79.6\% versus 48.3\%). The ratio of DINOv2, in contrast, is similar in the two classes (48.6\% and 48.0\%). The low ratio given by the CNN for rotten hazelnuts (28.5\%) suggests that it also makes use of features at the silhouette boundary, such as the overall darkness and the edge shape of rotten hazelnuts.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.64\linewidth]{figures/gradcam_ornekler.png}
+  \caption{Grad-CAM heat maps for examples from the test set of split 42 (two examples of each type). The left column gives the prediction type (TP, TN, FN, FP), the class of the hazelnut according to the expert label and the defect probability of the proposed method (D). The maps were generated for the class predicted by D; red regions are the regions contributing most to the decision.}
+  \label{fig:gradcam}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/gradcam_enerji.png}
+  \caption{Share of the Grad-CAM heat map energy remaining inside the hazelnut silhouette (637 test images). The dashed line is the average area share of the silhouette in the image, i.e., the expected value for a random map.}
+  \label{fig:enerji}
+\end{figure}

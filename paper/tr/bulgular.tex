@@ -1,0 +1,171 @@
+\section{Bulgular}
+\label{sec:bulgular}
+
+Tüm sonuçlar yeniden değerlendirilmiş etiketlerle, beş grup bazlı bölmenin test kümelerinde (her biri yaklaşık 128 görüntü) elde edilmiş ve ortalama $\pm$ standart sapma olarak verilmiştir. Bölme bazlı ham değerler, model ağırlıkları ve örnek bazlı olasılıklar çalışmanın GitHub deposunda paylaşılmıştır.
+
+\subsection{Temel yöntemin tekrarlanması}
+
+Ders yönergesindeki karşılaştırma tablosu Tablo~\ref{tab:karsilastirma}'de verilmiştir. Yazarların kodu ve aynı beş bölmeyle tekrarlanan CNN + dondurulmuş Swin-T topluluğu (A) \%86,47\,$\pm$\,3,32 dengeli doğruluğa ulaşmıştır; makalede bildirilen değer \%86,26\,$\pm$\,1,80'dir. Ortalamalar arasındaki fark 0,22 puandır ve bölmeler arası standart sapmanın çok altındadır. Kusur duyarlılığı (\%79,92'ye karşı \%79,38), sağlam duyarlılığı (\%93,03'e karşı \%93,13) ve bölme başına yanlış negatif sayısı (20,2'ye karşı 20,6) da makaleyle uyumludur. Topluluğu oluşturan tekli modellerde fark biraz daha büyüktür: CNN için \%82,60 (makale \%81,53), dondurulmuş Swin-T için \%82,98 (makale \%81,19). Bölme bazında topluluk sonuçlarının makaleden farkı $-$3,1 ile +2,8 puan arasındadır (456 numaralı bölmede sonuç birebir aynıdır); bu sapma farklı GPU, cuDNN çekirdekleri ve veri yükleyici ayarının rastgele çevirme dizisini değiştirmesiyle uyumludur. Sonuç olarak temel makalenin bulgusu bağımsız olarak tekrarlanmıştır.
+
+\begin{table}[t]
+\centering
+\caption{Karşılaştırma tablosu: makalenin sonucu, bizim tekrarımız ve geliştirilmiş yöntem (yeniden değerlendirilmiş etiketler, 5 bölme, ortalama $\pm$ std). FN: bölme başına kaçırılan kusurlu fındık, FP: bölme başına kusurlu denen sağlam fındık. Makale ROC-AUC bildirmemiştir.}
+\label{tab:karsilastirma}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & Dengeli & Kusur & Sağlam & FN & FP & ROC-AUC \\
+ & doğruluk (\%) & duyarl. (\%) & duyarl. (\%) & & & \\
+\midrule
+Makalenin sonucu \cite{sportelli2026benchmark} & 86,26 $\pm$ 1,80 & 79,38 $\pm$ 1,97 & 93,13 $\pm$ 4,96 & 20,6 $\pm$ 2,0 & 1,8 $\pm$ 1,2 & -- \\
+Bizim tekrarımız (A) & 86,47 $\pm$ 3,32 & 79,92 $\pm$ 1,87 & 93,03 $\pm$ 6,39 & 20,2 $\pm$ 2,8 & 1,8 $\pm$ 1,5 & 0,913 $\pm$ 0,027 \\
+Geliştirilmiş yöntem (D) & 85,29 $\pm$ 2,07 & 74,46 $\pm$ 4,04 & 96,12 $\pm$ 0,83 & 25,6 $\pm$ 4,4 & 1,0 $\pm$ 0,0 & 0,917 $\pm$ 0,023 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Şekil~\ref{fig:kayip} 42 numaralı bölmede üç dalın eğitim ve doğrulama kayıp eğrilerini, Şekil~\ref{fig:epok} ise beş bölmede doğrulama dengeli doğruluğunun epoklara göre değişimini göstermektedir. Küçük ve dengesiz doğrulama kümesi nedeniyle CNN'in doğrulama kaybı epoktan epoğa belirgin dalgalanmaktadır; dondurulmuş omurgaların yalnızca doğrusal katmanı eğitildiği için eğrileri daha düzgündür. Seçilen epoklar CNN'de 13--42, Swin-T'de 8--40 ve DINOv2'de 15--30 arasındadır. Doğrulama kaybının eğitim kaybından düşük olması, eğitimde etkin olan dropout ve ağırlıklı örnekleyicinin eğitim kümesinde sağlam sınıfı fazla örneklemesinden kaynaklanmaktadır.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/kayip_egrileri.png}
+  \caption{42 numaralı bölmede eğitim ve doğrulama kayıp eğrileri. Noktalı çizgi doğrulama dengeli doğruluğuna göre seçilen epoğu gösterir.}
+  \label{fig:kayip}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/dogruluk_epok.png}
+  \caption{Doğrulama dengeli doğruluğunun epoklara göre değişimi (kalın çizgi: 42 numaralı bölme, soluk çizgiler: diğer dört bölme).}
+  \label{fig:epok}
+\end{figure}
+
+\subsection{Önerilen yöntemin sonuçları}
+
+Önerilen yöntem (D: CNN + dondurulmuş DINOv2 + TTA) \%85,29\,$\pm$\,2,07 dengeli doğruluk vermiştir (Tablo~\ref{tab:karsilastirma}, Şekil~\ref{fig:karsilastirma}). Bu değer tekrarlanan temel yöntemin 1,18 puan altındadır; D beş bölmenin yalnızca birinde (123 numaralı bölme, +5,1 puan) A'dan iyi, dördünde kötüdür. Buna karşılık D'nin hata profili farklıdır: sağlam duyarlılığı \%96,12'ye çıkmış ve her bölmede tam olarak bir sağlam fındık kusurlu denmiştir (FP = 1,0\,$\pm$\,0,0); bölmeler arası standart sapma da 3,32'den 2,07 puana düşmüştür. Bedel olarak kusur duyarlılığı \%74,46'ya inmiş ve bölme başına kaçırılan kusurlu fındık sayısı 20,2'den 25,6'ya yükselmiştir. Eşikten bağımsız sıralama başarımı ise iki yöntemde neredeyse aynıdır (ROC-AUC 0,913 ve 0,917; Şekil~\ref{fig:roc}). Beş bölmenin test kümeleri birleştirildiğinde (Şekil~\ref{fig:karmasiklik}) A'nın doğru, D'nin yanlış sınıflandırdığı 40 görüntüye karşılık D'nin doğru, A'nın yanlış sınıflandırdığı 17 görüntü vardır; bu fark kesin McNemar testine göre anlamlıdır ($p = 0{,}003$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/karsilastirma.png}
+  \caption{Makalenin sonucu, bizim tekrarımız (A) ve önerilen yöntem (D) için dengeli doğruluk, kusur duyarlılığı ve sağlam duyarlılığı (5 bölme, ortalama $\pm$ std).}
+  \label{fig:karsilastirma}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figures/roc.png}
+  \caption{Dört yapılandırmanın ROC eğrileri (5 bölmenin test kümeleri birleştirilerek çizilmiştir; lejanttaki AUC değerleri bölme ortalamasıdır).}
+  \label{fig:roc}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/karmasiklik.png}
+  \caption{Temel yöntem (A) ve önerilen yöntemin (D) karmaşıklık matrisleri (5 bölmenin test kümeleri toplamı, 637 görüntü).}
+  \label{fig:karmasiklik}
+\end{figure}
+
+Kusur alt türlerine göre duyarlılık Şekil~\ref{fig:alttur}'de verilmiştir. Çürük fındıkların tamamı (118/118) dört yapılandırmada da doğru bulunmuştur. Asıl zorluk iç yapıda küçük ve düşük kontrastlı değişiklik yaratan kusurlardadır: gizli çürükte duyarlılık A'da \%47,3, D'de \%40,0; yağ acılaşmasında (yalnızca 12 örnek) \%33,3 ve \%25,0'dır. En kalabalık kusur türü olan kokarca böceği hasarında (316 örnek) A \%79,7, D \%72,8 duyarlılık vermiştir; yanlış negatiflerdeki artışın büyük kısmı bu sınıftan gelmektedir.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/alt_tur.png}
+  \caption{Kusur alt türlerine göre kusur duyarlılığı (5 bölmenin test kümeleri birleşik; $n$ test kümelerindeki toplam örnek sayısıdır).}
+  \label{fig:alttur}
+\end{figure}
+
+\input{gradcam_bulgu}
+
+\subsection{Ablation çalışması}
+
+Dört yapılandırmanın sonuçları Tablo~\ref{tab:ablation} ve Şekil~\ref{fig:ablation}'da verilmiştir.
+
+\begin{table}[t]
+\centering
+\caption{Ablation: 4 yapılandırma $\times$ 5 bölme = 20 deney (ortalama $\pm$ std).}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Yapılandırma & Dengeli & Kusur & Sağlam & FN & FP & ROC-AUC \\
+ & doğruluk (\%) & duyarl. (\%) & duyarl. (\%) & & & \\
+\midrule
+A: CNN + Swin-T & \textbf{86,47 $\pm$ 3,32} & \textbf{79,92 $\pm$ 1,87} & 93,03 $\pm$ 6,39 & \textbf{20,2 $\pm$ 2,8} & 1,8 $\pm$ 1,5 & 0,913 $\pm$ 0,027 \\
+B: CNN + Swin-T + TTA & 85,67 $\pm$ 2,04 & 79,20 $\pm$ 0,75 & 92,13 $\pm$ 3,86 & 20,8 $\pm$ 1,0 & 2,0 $\pm$ 0,9 & \textbf{0,917 $\pm$ 0,025} \\
+C: CNN + DINOv2 & 84,02 $\pm$ 2,78 & 72,72 $\pm$ 7,47 & 95,32 $\pm$ 3,84 & 27,4 $\pm$ 7,7 & 1,2 $\pm$ 1,0 & 0,914 $\pm$ 0,023 \\
+D: CNN + DINOv2 + TTA & 85,29 $\pm$ 2,07 & 74,46 $\pm$ 4,04 & \textbf{96,12 $\pm$ 0,83} & 25,6 $\pm$ 4,4 & \textbf{1,0 $\pm$ 0,0} & \textbf{0,917 $\pm$ 0,023} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ablation.png}
+  \caption{Ablation sonuçları: dengeli doğruluk ve bölme başına kaçırılan kusur sayısı (çubuk: ortalama $\pm$ std, noktalar: tek tek bölmeler).}
+  \label{fig:ablation}
+\end{figure}
+
+\textbf{Omurganın etkisi (H1).} Swin-T yerine DINOv2 kullanmak (A$\rightarrow$C) dengeli doğruluğu ortalama 2,45 puan düşürmüştür; C, beş bölmenin yalnızca birinde A'dan iyidir. Karar kuralına göre H1 desteklenmemiştir. Birleşik McNemar testi de A lehine anlamlı bir fark göstermektedir (yalnız A'nın doğru bildiği 47, yalnız C'nin doğru bildiği 14 görüntü; $p < 0{,}001$). Ancak omurgalar tek başına (CNN olmadan) değerlendirildiğinde tablo farklıdır (Tablo~\ref{tab:tekdal}): dondurulmuş DINOv2 \%82,58\,$\pm$\,1,98 dengeli doğruluk ve 0,892 ROC-AUC ile dondurulmuş Swin-T'ye (\%82,98\,$\pm$\,2,89; 0,888) çok yakındır ve bölmeler arasında daha kararlıdır. Dalların birbirini nasıl tamamladığına bakıldığında, CNN ile DINOv2 olasılıkları arasındaki korelasyon (0,69\,$\pm$\,0,09) CNN ile Swin-T arasındakinden (0,72\,$\pm$\,0,08) biraz düşüktür; ancak kendi doğrulama eşiğinde DINOv2 dalı bölme başına daha fazla kusurlu fındık kaçırmakta (28,4'e karşı 25,2) ve CNN'in kaçırdığı kusurların daha büyük bir kısmını o da kaçırmaktadır (\%62'ye karşı \%58). Yani düşüş, DINOv2 özelliklerinin genel olarak zayıf olmasından değil, topluluğun asıl düzeltmesi gereken kaçırılan kusurlarda DINOv2 dalının CNN'e Swin-T kadar destek olamamasından kaynaklanmaktadır.
+
+\begin{table}[t]
+\centering
+\caption{Tek dalların (topluluk olmadan) sonuçları ve makaledeki karşılıkları (dengeli doğruluk, 5 bölme, ortalama $\pm$ std).}
+\label{tab:tekdal}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Makale (\%) & Bizim (\%) & TTA ile (\%) & ROC-AUC \\
+\midrule
+CNN & 81,53 & 82,60 $\pm$ 4,85 & 82,21 $\pm$ 4,43 & 0,882 $\pm$ 0,045 \\
+Dondurulmuş Swin-T & 81,19 & 82,98 $\pm$ 2,89 & 81,63 $\pm$ 2,84 & 0,888 $\pm$ 0,017 \\
+Dondurulmuş DINOv2 & -- & 82,58 $\pm$ 1,98 & 82,54 $\pm$ 2,63 & 0,892 $\pm$ 0,014 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{TTA'nın etkisi (H2).} TTA iki omurgada farklı davranmıştır. DINOv2'li toplulukta (C$\rightarrow$D) dengeli doğruluk ortalama 1,27 puan artmış, beş bölmenin dördünde iyileşme görülmüş ve ortalama fark bölmeler arası standart sapmadan (1,01 puan) büyük olduğu için karar kuralına göre bu iyileşme desteklenmiştir; kusur duyarlılığının bölmeler arası standart sapması da 7,47'den 4,04 puana düşmüştür. Swin-T'li toplulukta (A$\rightarrow$B) ise TTA dengeli doğruluğu ortalama 0,81 puan düşürmüş, yalnızca kararlılığı artırmıştır. H2'nin öngördüğü yanlış negatif azalması ise iki omurgada da desteklenmemiştir: A$\rightarrow$B'de yanlış negatifler yalnızca 2/5 bölmede azalmış ve ortalama 0,6 artmış; C$\rightarrow$D'de 3/5 bölmede azalmış ve ortalama 1,8 azalmış, ancak bu azalma bölmeler arası standart sapmanın (4,1) altında kalmıştır. Yatay ve dikey çevirmenin ayrı katkısı Şekil~\ref{fig:tta}'da verilmiştir: DINOv2'li toplulukta yalnız dikey çevirme \%85,45, yalnız yatay çevirme \%84,92 ve ikisi birlikte \%85,29 dengeli doğruluk vermiş; üç seçenek de çevirmesiz değerin (\%84,02) üzerinde kalmıştır.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/tta_bilesenleri.png}
+  \caption{Test zamanı çevirme bileşenlerinin ayrı katkısı (5 bölme, ortalama $\pm$ std).}
+  \label{fig:tta}
+\end{figure}
+
+\subsection{Hız ve kaynak kullanımı analizi}
+
+Tablo~\ref{tab:hiz} tek görüntü için çıkarım sürelerini ve parametre sayılarını, Şekil~\ref{fig:hiz} hız--doğruluk dengesini göstermektedir. Süreler tek görüntülük yığınla, ısınmanın ardından 50 tekrarın ortancası olarak ölçülmüş (tablodaki değerler, başka hiçbir işin çalışmadığı son ölçümdendir; dizüstü bilgisayarda ısıl ve güç durumuna bağlı olarak üç ayrı ölçümde mutlak süreler iki kata kadar değişmiş, ancak yapılandırmalar arasındaki sıralama ve oranlar korunmuştur); TTA'lı yapılandırmalarda üç görünüm için ölçülen sürenin üç katı alınmıştır. DINOv2 ViT-S/14 omurgası Swin-T'den daha az parametreye sahiptir (toplam 22,05 M'ye karşı 27,94 M) ve bu donanımda daha hızlıdır: GPU'da C yapılandırması görüntü başına 6,9 ms ile A'dan (14,6 ms) yaklaşık 2,1 kat hızlıdır (üç ölçümde 2,0--2,4 kat); CPU'da fark daha küçüktür (71 ms'ye karşı 86 ms, üç ölçümde 1,2--1,3 kat). TTA süreyi doğal olarak üç katına çıkarmaktadır; önerilen yöntem D bile CPU'da görüntü başına 0,21 s ile gerçek zamanlıya yakın çalışmaktadır. Her iki toplulukta eğitilen parametre sayısı yaklaşık 0,42 M'dir (CNN'in tamamı ve omurga üzerindeki doğrusal katman). Bir bölmenin eğitimi ortalama CNN için 1,7 dk, Swin-T dalı için 1,9 dk ve DINOv2 dalı için 2,0 dk sürmüştür. Gradio prototipinde iki Grad-CAM haritası dahil tüm işlem CPU'da görüntü başına yaklaşık 1,2 s'dir.
+
+\begin{table}[t]
+\centering
+\caption{Hız ve kaynak kullanımı (tek görüntü, ms; RTX 4070 Laptop GPU ve Intel i7-13650HX CPU).}
+\label{tab:hiz}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Yapılandırma & GPU (ms) & CPU (ms) & Toplam param. (M) & Eğitilen param. (M) \\
+\midrule
+A: CNN + Swin-T & 14,6 & 85,9 & 27,94 & 0,42 \\
+B: CNN + Swin-T + TTA & 43,9 & 257,8 & 27,94 & 0,42 \\
+C: CNN + DINOv2 & 6,9 & 71,5 & 22,05 & 0,42 \\
+D: CNN + DINOv2 + TTA & 20,6 & 214,4 & 22,05 & 0,42 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.65\linewidth]{figures/hiz_dogruluk.png}
+  \caption{Hız--doğruluk dengesi: CPU'da görüntü başına çıkarım süresi ve dengeli doğruluk (5 bölme, ortalama $\pm$ std).}
+  \label{fig:hiz}
+\end{figure}

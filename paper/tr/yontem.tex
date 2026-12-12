@@ -1,0 +1,65 @@
+\section{Materyal ve Yöntem}
+\label{sec:yontem}
+
+Çalışmanın genel akışı Şekil~\ref{fig:akis}'te verilmiştir: önce temel makaledeki yöntem tekrarlanmış, ardından iki değişiklik (omurga ve test zamanı çoğaltma) tek tek eklenerek etkileri ölçülmüş, son olarak önerilen yöntem Grad-CAM ile açıklanıp bir web prototipine dönüştürülmüştür.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/sekil1_akis_semasi.png}
+  \caption{Çalışmanın akış şeması. Krem renkli kutular bu çalışmada değiştirilen ya da eklenen adımlardır: omurga dalına DINOv2 eklenmesi, test zamanı çoğaltma, Grad-CAM ve prototip.}
+  \label{fig:akis}
+\end{figure}
+
+\subsection{Veri seti ve ön işleme}
+
+Çalışmada Sportelli ve arkadaşlarının Zenodo'da CC BY 4.0 lisansıyla yayımladığı veri ve kod paketi (sürüm 1.0.0) kullanılmıştır \cite{sportelli2026zenodo}. Paket, 101 tarama biriminden (\textit{sample\_id}) elde edilmiş 799 fındık içinin bölütlenmiş, 224$\times$224 piksel, 8 bit gri tonlamalı X-ray görüntüsünü içermektedir; her tarama biriminde aynı çekimde görüntülenmiş en fazla sekiz fındık bulunmaktadır. Her fındık uzmanlar tarafından sağlam veya dört kusur türünden birine (kokarca böceği hasarı, yağ acılaşması, gizli çürük, çürük) atanmıştır. Paket iki etiket koşulu sunar: ilk etiketlerde 138 sağlam / 661 kusurlu fındık bulunurken, dış görünüşü sağlam torbalardaki belirsiz fındıkların yeniden incelenmesiyle oluşturulan yeniden değerlendirilmiş etiketlerde 15 fındık sağlam sınıfına alınmış ve dağılım 153 / 646 olmuştur. Temel makaledeki ana sonuçlar gibi bu çalışmadaki tüm sonuçlar da yeniden değerlendirilmiş etiketlerle verilmiştir. Sınıf dağılımı Şekil~\ref{fig:dagilim}'de, her sınıftan örnek görüntüler Şekil~\ref{fig:ornekler}'de gösterilmiştir. İndirilen paketin bütünlüğü kontrol edilmiş; 799 görüntünün tamamının mevcut olduğu ve etiket dağılımlarının yayımlanan değerlerle aynı olduğu doğrulanmıştır.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/veri_dagilimi.png}
+  \caption{Yeniden değerlendirilmiş etiketlerde sınıf dağılımı. Kusurlu sınıf (kırmızı) dört alt türden oluşur ve veri seti sağlam sınıf aleyhine dengesizdir (\%19,1 sağlam).}
+  \label{fig:dagilim}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{figures/sekil2_ornek_goruntuler.png}
+  \caption{Veri setinden her sınıf için iki örnek X-ray görüntüsü. Görüntüler Sportelli ve arkadaşlarının veri setinden alınmıştır \cite{sportelli2026zenodo}.}
+  \label{fig:ornekler}
+\end{figure}
+
+\textbf{Bölme protokolü.} Aynı taramada çekilen fındıkların hem eğitim hem test kümesine düşmesi veri sızıntısına yol açabileceğinden \cite{kapoor2023leakage}, bölmeler tarama birimi düzeyinde yapılmıştır. Yazarların protokolü aynen uygulanmıştır: tarama birimleri, her birimdeki çoğunluk etiketine göre tabakalanarak \%70 eğitim, \%15 doğrulama ve \%15 test olarak ayrılmış; tabakalama her iki etiket koşulunda da ilk etiketlerden hesaplanmıştır. Beş farklı bölme tohumu (42, 123, 456, 789, 2024) kullanılmıştır. Örneğin 42 numaralı bölmede eğitim, doğrulama ve test kümeleri sırasıyla 546, 125 ve 128 görüntü içermektedir.
+
+\textbf{Ön işleme.} Görüntüler 224$\times$224 boyutunda tutulmuş ve tensöre çevrilmiştir. CNN dalı tek kanallı gri görüntüyü veri setine özgü ortalama ve standart sapmayla; Swin-T ve DINOv2 dalları ise gri kanalın üç kez kopyalanmasıyla elde edilen RGB görüntüyü ImageNet ortalama ve standart sapmasıyla normalize ederek kullanmıştır. Eğitimde yalnızca 0,5 olasılıkla rastgele yatay ve dikey çevirme uygulanmış, sınıf dengesizliği her iki sınıfın beklenen olarak eşit örneklendiği ağırlıklı rastgele örnekleyiciyle giderilmiştir. Doğrulama ve test kümelerinde rastgele çoğaltma kullanılmamıştır.
+
+\subsection{Temel yöntem}
+
+Temel makalede 7 tekli model ve 10 topluluk denenmiş, en iyi sonucu küçük bir CNN ile dondurulmuş Swin-T'nin olasılık ortalaması vermiştir \cite{sportelli2026benchmark}. Bu çalışmada tekrarlanan yöntem budur (yapılandırma A).
+
+\textbf{CNN dalı.} Her biri 3$\times$3 evrişim, toplu normalizasyon ve ReLU içeren dört blok (32, 64, 128 ve 256 kanal; ilk üç bloğun sonunda 2$\times$2 maksimum havuzlama, son blokta global ortalama havuzlama), ardından 128 nöronlu tam bağlı katman, 0,5 oranında dropout ve tek çıkıştan oluşur (yaklaşık 0,42 milyon parametre). İkili çapraz entropi kaybı, AdamW (öğrenme oranı $3\times10^{-4}$, ağırlık azaltma $10^{-4}$) ve doğrulama başarımı 5 epok iyileşmediğinde öğrenme oranını yarıya indiren plan kullanılmıştır.
+
+\textbf{Swin-T dalı.} ImageNet-1k'da ön eğitilmiş Swin-T \cite{liu2021swin} omurgası dondurulmuş, sınıflandırma başı 0,5 dropout ve tek çıkışlı doğrusal katmanla değiştirilmiştir; yalnızca bu katman eğitilir. Kusurlu sınıfa 3 kat ağırlık veren ikili çapraz entropi, AdamW (öğrenme oranı $10^{-3}$, ağırlık azaltma 0,01) ve 5 epok ısınmanın ardından kosinüs azalan öğrenme oranı planı kullanılmıştır.
+
+\textbf{Ortak eğitim ayarları ve karar eşiği.} Her iki dal en fazla 50 epok, 32'lik yığınlarla ve gradyan normu 2 ile sınırlandırılarak eğitilmiştir. Her epok sonunda doğrulama kümesinde 0,10--0,90 aralığında 0,02 adımla en yüksek dengeli doğruluğu veren eşik bulunmuş; bu değerin en yüksek olduğu epoktaki ağırlıklar saklanmış ve 15 epok iyileşme olmazsa eğitim durdurulmuştur. Topluluk olasılığı iki dalın kusur olasılıklarının ortalamasıdır ve topluluğun karar eşiği de aynı kuralla doğrulama kümesinde seçilir. Tüm dallarda model başlatma tohumu 42'dir.
+
+Tekrarlamada yazarların kodu (veri yükleme, bölme, model tanımları, eşik seçimi ve değerlendirme fonksiyonları) değiştirilmeden içe aktarılmıştır. Yazarların eğitim döngüsü yalnızca epok bazında eğitim ve doğrulama kaybını kaydedecek şekilde genişletilmiştir; adımlar ve rastgelelik tüketimi aynıdır.
+
+\subsection{Önerilen yöntem}
+
+\textbf{Dondurulmuş DINOv2 omurgası.} Swin-T dalının yerine, öz-denetimli öğrenmeyle etiket kullanmadan eğitilmiş DINOv2 ViT-S/14 omurgası \cite{oquab2023dinov2} kullanılmıştır (21,6 milyon parametre, 384 boyutlu sınıf belirteci). 224$\times$224 giriş 14 piksellik yamalarla 16$\times$16 = 256 belirtece ayrılmakta, konum gömmeleri bu çözünürlüğe yeniden örneklenmektedir. Omurga tamamen dondurulmuş ve Swin-T dalındaki ile aynı baş (0,5 dropout + doğrusal katman) eklenmiştir; eğitim tarifi Swin-T dalıyla birebir aynıdır. Böylece A ile C yapılandırmaları arasındaki tek fark omurgadır.
+
+\textbf{Test zamanı çoğaltma.} Fındığın görüntüdeki yönü rastgele olduğundan yatay ve dikey çevirme sınıf etiketini değiştirmez; ayrıca bu iki dönüşüm eğitimde de kullanılmaktadır. TTA'lı yapılandırmalarda her test ve doğrulama görüntüsünün orijinal, yatay çevrilmiş ve dikey çevrilmiş kopyaları her iki dala verilmiş, her dalda üç sigmoid olasılığının ortalaması alınmış ve topluluk olasılığı bu ortalamalardan hesaplanmıştır. Karar eşiği TTA'lı doğrulama olasılıkları üzerinden yeniden seçilmiştir. Yatay ve dikey çevirmenin ayrı katkısı da ölçülmüştür.
+
+\textbf{Ablation tasarımı.} İki değişikliğin katkısını ayırmak için dört yapılandırma tanımlanmıştır: A (CNN + Swin-T, TTA yok; temel yöntem), B (CNN + Swin-T, TTA var), C (CNN + DINOv2, TTA yok) ve D (CNN + DINOv2, TTA var; önerilen yöntem). Her yapılandırma beş bölmede değerlendirilmiş, toplam 20 deney yapılmıştır.
+
+\textbf{Grad-CAM.} Her dal için Grad-CAM \cite{selvaraju2020gradcam} haritaları üretilmiştir. Hedef katmanlar CNN'de son evrişim katmanı (28$\times$28), Swin-T'de son aşamanın çıkışındaki katman normalizasyonu (7$\times$7) ve DINOv2'de son bloğun ilk katman normalizasyonudur; DINOv2'de sınıf belirteci atılarak kalan 256 yama belirteci 16$\times$16 haritaya dönüştürülmüştür. İkili çıkışta, tahmin kusurlu ise logitin, sağlam ise negatif logitin gradyanı kullanılmıştır. Omurgalar dondurulmuş olduğundan gradyan akışı için açıklama sırasında parametrelerin gradyan bayrağı geçici olarak açılmış, ağırlıklar değiştirilmemiştir. Haritaların nicel karşılaştırması için \textit{siluet içi enerji oranı} tanımlanmıştır: beyaz arka plan üzerindeki koyu fındık silueti eşikleme, morfolojik açma ve boşluk doldurmayla bulunmuş, ısı haritası değerlerinin toplamının siluet içinde kalan payı hesaplanmıştır. Rastgele bir harita için bu oranın beklenen değeri siluetin görüntüdeki alan payıdır.
+
+\subsection{Deney düzeni ve başarı ölçütleri}
+
+Deneyler NVIDIA GeForce RTX 4070 Laptop GPU (8 GB), Intel Core i7-13650HX işlemci ve 32 GB bellekli bir dizüstü bilgisayarda, Windows 11 üzerinde Python 3.13, PyTorch 2.10.0 (CUDA 13.0) ve torchvision 0.25.0 ile yürütülmüştür. DINOv2 ağırlıkları timm kütüphanesi, Grad-CAM ise pytorch-grad-cam kütüphanesi ile kullanılmıştır. Yazarların referans sonuçları ise NVIDIA A100 GPU, Ubuntu 20.04, Python 3.12 ve CUDA 12.8 ile üretilmiştir. cuDNN deterministik kipte çalıştırılmıştır; veri yükleyicide yazarların 4 alt süreci yerine tek süreç kullanılmıştır. Bu donanım ve yazılım farkları rastgele çevirme dizisini ve cuDNN çekirdek seçimini değiştirdiği için birebir aynı sayılar beklenmemektedir.
+
+Birincil başarı ölçütü, temel makaleyle aynı şekilde dengeli doğruluktur (sağlam ve kusur duyarlılıklarının ortalaması). İkincil ölçütler kusur duyarlılığı, sağlam duyarlılığı, bölme başına yanlış negatif (kaçırılan kusurlu fındık) ve yanlış pozitif sayıları ile ROC-AUC'dir. Tüm ölçütler beş bölmenin ortalaması $\pm$ standart sapması olarak verilmiştir. Öneri aşamasında belirlenen karar kuralına göre bir hipotez, farkın beş bölmenin en az dördünde aynı yönde olması ve ortalama farkın bölmeler arası farkların standart sapmasından büyük olması durumunda desteklenmiş sayılmıştır. İki hipotez sınanmıştır: H1, CNN + DINOv2'nin (C) CNN + Swin-T'ye (A) göre daha yüksek dengeli doğruluk vereceği; H2, TTA'nın her iki omurgada yanlış negatif sayısını azaltacağıdır (B'ye karşı A, D'ye karşı C). Ayrıca yapılandırmaların hataları eşleştirilmiş kesin McNemar testiyle \cite{mcnemar1947} karşılaştırılmıştır. Hız ölçümünde tek görüntü için ısınmanın ardından 50 tekrarın ortanca süresi alınmıştır.
+
+\subsection{Prototip mimarisi}
+
+Önerilen yöntem (D), Gradio ile yerel bir web uygulaması olarak sunulmuştur. Kullanıcı bir fındık içi X-ray görüntüsü yüklediğinde görüntü 224$\times$224 gri tonlamaya getirilir, CNN ve DINOv2 dallarına üç görünümle (orijinal, yatay ve dikey çevirme) verilir, olasılıklar ortalanır ve doğrulama kümesinde seçilen eşikle sağlam/kusurlu kararı verilir. Arayüz kararı, kusur olasılığını, iki dalın ayrı olasılıklarını, her iki dalın Grad-CAM ısı haritasını, ısı haritası enerjisinin siluet içindeki payını ve işlem süresini gösterir. Prototip 42 numaralı bölmede eğitilmiş modelleri kullanır ve GPU olmadan da çalışabilir.

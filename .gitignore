@@ -1,0 +1,47 @@
+# Veri seti ve indirilen arşivler (Zenodo'dan indirilir, repoya girmez)
+data/
+*.zip
+
+# Eğitim sırasındaki ara kayıtlar ve önbelleğe alınmış özellikler (yeniden üretilebilir)
+# Son model dosyaları models/ klasöründe tutulur ve repoya girer
+checkpoints/
+features/
+*.npy
+*.npz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Gradio / geçici çıktılar
+.gradio/
+flagged/
+
+# Word'ün açık dosya kilitleri
+~$*
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Çalıştırma günlükleri (yerel yollar içerir)
+results/log_*.txt
+
+# LaTeX ara dosyaları ve derleme kopyaları (paper/derle.py yeniden üretir)
+paper/*/main.pdf
+paper/*/*.aux
+paper/*/*.log
+paper/*/*.blg
+paper/*/*.out
+paper/*/*.spl
+paper/*/*.fls
+paper/*/*.fdb_latexmk
+paper/*/*.synctex.gz
+paper/*/figures/
+paper/*/refs.bib

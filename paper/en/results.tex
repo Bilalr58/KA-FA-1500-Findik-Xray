@@ -1,0 +1,171 @@
+\section{Results}
+\label{sec:bulgular}
+
+All results were obtained with the expert-reassessed labels on the test sets of the five group-wise splits (approximately 128 images each) and are given as mean $\pm$ standard deviation. The split-wise raw values, the model weights and the per-sample probabilities are shared in the GitHub repository of the study.
+
+\subsection{Reproduction of the baseline method}
+
+The comparison table required by the course guidelines is given in Table~\ref{tab:karsilastirma}. The CNN + frozen Swin-T ensemble (A), reproduced with the authors' code and the same five splits, reached 86.47\,$\pm$\,3.32\% balanced accuracy; the value reported in the paper is 86.26\,$\pm$\,1.80\%. The difference between the means is 0.22 points, far below the between-split standard deviation. Defect recall (79.92\% versus 79.38\%), healthy recall (93.03\% versus 93.13\%) and the number of false negatives per split (20.2 versus 20.6) are also consistent with the paper. For the single models that make up the ensemble, the difference is somewhat larger: 82.60\% for the CNN (paper: 81.53\%) and 82.98\% for the frozen Swin-T (paper: 81.19\%). Per split, the ensemble results differ from the paper by between $-$3.1 and +2.8 points (in split 456 the result is exactly the same); this deviation is consistent with the different GPU, cuDNN kernels and data loader setting changing the random flip sequence. In conclusion, the finding of the baseline paper was independently reproduced.
+
+\begin{table}[t]
+\centering
+\caption{Comparison table: the result of the paper, our reproduction and the improved method (expert-reassessed labels, 5 splits, mean $\pm$ std). FN: missed defective hazelnuts per split; FP: healthy hazelnuts called defective per split. The paper did not report ROC-AUC.}
+\label{tab:karsilastirma}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & Balanced & Defect & Healthy & FN & FP & ROC-AUC \\
+ & accuracy (\%) & recall (\%) & recall (\%) & & & \\
+\midrule
+Result of the paper \cite{sportelli2026benchmark} & 86.26 $\pm$ 1.80 & 79.38 $\pm$ 1.97 & 93.13 $\pm$ 4.96 & 20.6 $\pm$ 2.0 & 1.8 $\pm$ 1.2 & -- \\
+Our reproduction (A) & 86.47 $\pm$ 3.32 & 79.92 $\pm$ 1.87 & 93.03 $\pm$ 6.39 & 20.2 $\pm$ 2.8 & 1.8 $\pm$ 1.5 & 0.913 $\pm$ 0.027 \\
+Improved method (D) & 85.29 $\pm$ 2.07 & 74.46 $\pm$ 4.04 & 96.12 $\pm$ 0.83 & 25.6 $\pm$ 4.4 & 1.0 $\pm$ 0.0 & 0.917 $\pm$ 0.023 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Fig.~\ref{fig:kayip} shows the training and validation loss curves of the three branches on split 42, and Fig.~\ref{fig:epok} shows the change in validation balanced accuracy over the epochs on the five splits. Owing to the small and imbalanced validation set, the validation loss of the CNN fluctuates markedly from epoch to epoch; the curves of the frozen backbones are smoother because only their linear layer is trained. The selected epochs range from 13 to 42 for the CNN, from 8 to 40 for Swin-T and from 15 to 30 for DINOv2. The validation loss being lower than the training loss is caused by the dropout that is active during training and by the weighted sampler oversampling the healthy class in the training set.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/kayip_egrileri.png}
+  \caption{Training and validation loss curves on split 42. The dotted line marks the epoch selected according to validation balanced accuracy.}
+  \label{fig:kayip}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/dogruluk_epok.png}
+  \caption{Change in validation balanced accuracy over the epochs (bold line: split 42; faint lines: the other four splits).}
+  \label{fig:epok}
+\end{figure}
+
+\subsection{Results of the proposed method}
+
+The proposed method (D: CNN + frozen DINOv2 + TTA) yielded a balanced accuracy of 85.29\,$\pm$\,2.07\% (Table~\ref{tab:karsilastirma}, Fig.~\ref{fig:karsilastirma}). This value is 1.18 points below the reproduced baseline; D is better than A in only one of the five splits (split 123, +5.1 points) and worse in four. On the other hand, the error profile of D is different: healthy recall rose to 96.12\%, and in every split exactly one healthy hazelnut was called defective (FP = 1.0\,$\pm$\,0.0); the between-split standard deviation also dropped from 3.32 to 2.07 points. As the price, defect recall fell to 74.46\% and the number of missed defective hazelnuts per split rose from 20.2 to 25.6. The threshold-independent ranking performance, however, is almost the same for the two methods (ROC-AUC 0.913 and 0.917; Fig.~\ref{fig:roc}). When the test sets of the five splits are pooled (Fig.~\ref{fig:karmasiklik}), there are 40 images that A classifies correctly and D incorrectly, against 17 images that D classifies correctly and A incorrectly; this difference is significant according to the exact McNemar test ($p = 0.003$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/karsilastirma.png}
+  \caption{Balanced accuracy, defect recall and healthy recall for the result of the paper, our reproduction (A) and the proposed method (D) (5 splits, mean $\pm$ std).}
+  \label{fig:karsilastirma}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figures/roc.png}
+  \caption{ROC curves of the four configurations (drawn by pooling the test sets of the 5 splits; the AUC values in the legend are split averages).}
+  \label{fig:roc}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/karmasiklik.png}
+  \caption{Confusion matrices of the baseline method (A) and the proposed method (D) (sum over the test sets of the 5 splits, 637 images).}
+  \label{fig:karmasiklik}
+\end{figure}
+
+Recall by defect subtype is given in Fig.~\ref{fig:alttur}. All rotten hazelnuts (118/118) were detected correctly in all four configurations. The real difficulty lies in the defects that cause small, low-contrast changes in the internal structure: for hidden rot, recall is 47.3\% in A and 40.0\% in D; for rancidity (only 12 samples), it is 33.3\% and 25.0\%. For stink bug damage, the most frequent defect type (316 samples), A achieved 79.7\% and D 72.8\% recall; most of the increase in false negatives comes from this class.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/alt_tur.png}
+  \caption{Defect recall by defect subtype (test sets of the 5 splits pooled; $n$ is the total number of samples in the test sets).}
+  \label{fig:alttur}
+\end{figure}
+
+\input{gradcam_results}
+
+\subsection{Ablation study}
+
+The results of the four configurations are given in Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}.
+
+\begin{table}[t]
+\centering
+\caption{Ablation: 4 configurations $\times$ 5 splits = 20 experiments (mean $\pm$ std).}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Configuration & Balanced & Defect & Healthy & FN & FP & ROC-AUC \\
+ & accuracy (\%) & recall (\%) & recall (\%) & & & \\
+\midrule
+A: CNN + Swin-T & \textbf{86.47 $\pm$ 3.32} & \textbf{79.92 $\pm$ 1.87} & 93.03 $\pm$ 6.39 & \textbf{20.2 $\pm$ 2.8} & 1.8 $\pm$ 1.5 & 0.913 $\pm$ 0.027 \\
+B: CNN + Swin-T + TTA & 85.67 $\pm$ 2.04 & 79.20 $\pm$ 0.75 & 92.13 $\pm$ 3.86 & 20.8 $\pm$ 1.0 & 2.0 $\pm$ 0.9 & \textbf{0.917 $\pm$ 0.025} \\
+C: CNN + DINOv2 & 84.02 $\pm$ 2.78 & 72.72 $\pm$ 7.47 & 95.32 $\pm$ 3.84 & 27.4 $\pm$ 7.7 & 1.2 $\pm$ 1.0 & 0.914 $\pm$ 0.023 \\
+D: CNN + DINOv2 + TTA & 85.29 $\pm$ 2.07 & 74.46 $\pm$ 4.04 & \textbf{96.12 $\pm$ 0.83} & 25.6 $\pm$ 4.4 & \textbf{1.0 $\pm$ 0.0} & \textbf{0.917 $\pm$ 0.023} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ablation.png}
+  \caption{Ablation results: balanced accuracy and number of missed defects per split (bar: mean $\pm$ std; dots: individual splits).}
+  \label{fig:ablation}
+\end{figure}
+
+\textbf{Effect of the backbone (H1).} Using DINOv2 instead of Swin-T (A$\rightarrow$C) lowered balanced accuracy by 2.45 points on average; C is better than A in only one of the five splits. According to the decision rule, H1 was not supported. The pooled McNemar test also shows a significant difference in favor of A (47 images correct only for A, 14 images correct only for C; $p < 0.001$). However, when the backbones are evaluated alone (without the CNN), the picture is different (Table~\ref{tab:tekdal}): frozen DINOv2, with 82.58\,$\pm$\,1.98\% balanced accuracy and 0.892 ROC-AUC, is very close to frozen Swin-T (82.98\,$\pm$\,2.89\%; 0.888) and is more stable across splits. Looking at how the branches complement each other, the correlation between the CNN and DINOv2 probabilities (0.69\,$\pm$\,0.09) is slightly lower than that between the CNN and Swin-T (0.72\,$\pm$\,0.08); however, at its own validation threshold the DINOv2 branch misses more defective hazelnuts per split (28.4 versus 25.2), and it also misses a larger share of the defects missed by the CNN (62\% versus 58\%). In other words, the drop is caused not by DINOv2 features being generally weak, but by the DINOv2 branch being unable to support the CNN as well as Swin-T does on the missed defects that the ensemble most needs to correct.
+
+\begin{table}[t]
+\centering
+\caption{Results of the single branches (without the ensemble) and their counterparts in the paper (balanced accuracy, 5 splits, mean $\pm$ std).}
+\label{tab:tekdal}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Paper (\%) & Ours (\%) & With TTA (\%) & ROC-AUC \\
+\midrule
+CNN & 81.53 & 82.60 $\pm$ 4.85 & 82.21 $\pm$ 4.43 & 0.882 $\pm$ 0.045 \\
+Frozen Swin-T & 81.19 & 82.98 $\pm$ 2.89 & 81.63 $\pm$ 2.84 & 0.888 $\pm$ 0.017 \\
+Frozen DINOv2 & -- & 82.58 $\pm$ 1.98 & 82.54 $\pm$ 2.63 & 0.892 $\pm$ 0.014 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Effect of TTA (H2).} TTA behaved differently with the two backbones. In the DINOv2 ensemble (C$\rightarrow$D), balanced accuracy increased by 1.27 points on average, an improvement was observed in four of the five splits, and since the mean difference was larger than the between-split standard deviation (1.01 points), this improvement was supported according to the decision rule; the between-split standard deviation of defect recall also dropped from 7.47 to 4.04 points. In the Swin-T ensemble (A$\rightarrow$B), on the other hand, TTA lowered balanced accuracy by 0.81 points on average and only increased stability. The reduction in false negatives predicted by H2, however, was not supported for either backbone: for A$\rightarrow$B, false negatives decreased in only 2/5 splits and increased by 0.6 on average; for C$\rightarrow$D, they decreased in 3/5 splits and by 1.8 on average, but this decrease remained below the between-split standard deviation (4.1). The separate contributions of horizontal and vertical flipping are given in Fig.~\ref{fig:tta}: in the DINOv2 ensemble, vertical flipping alone gave 85.45\%, horizontal flipping alone 84.92\% and both together 85.29\% balanced accuracy; all three options remained above the value without flipping (84.02\%).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/tta_bilesenleri.png}
+  \caption{Separate contributions of the test-time flipping components (5 splits, mean $\pm$ std).}
+  \label{fig:tta}
+\end{figure}
+
+\subsection{Speed and resource usage analysis}
+
+Table~\ref{tab:hiz} shows the single-image inference times and the parameter counts, and Fig.~\ref{fig:hiz} shows the speed--accuracy trade-off. The times were measured with a single-image batch as the median of 50 repetitions after warm-up (the values in the table are from the last measurement, in which no other job was running; on the laptop, the absolute times varied by up to a factor of two across three separate measurements depending on the thermal and power state, but the ranking and the ratios between the configurations were preserved); for the configurations with TTA, the time for the three views was taken as three times the measured time. The DINOv2 ViT-S/14 backbone has fewer parameters than Swin-T (22.05 M versus 27.94 M in total) and is faster on this hardware: on the GPU, configuration C, at 6.9 ms per image, is about 2.1 times faster than A (14.6 ms) (2.0--2.4 times across the three measurements); on the CPU, the difference is smaller (71 ms versus 86 ms; 1.2--1.3 times across the three measurements). TTA naturally triples the time; even the proposed method D runs close to real time on the CPU at 0.21 s per image. In both ensembles, the number of trained parameters is about 0.42 M (the entire CNN and the linear layer on top of the backbone). Training on one split took on average 1.7 min for the CNN, 1.9 min for the Swin-T branch and 2.0 min for the DINOv2 branch. In the Gradio prototype, the whole processing, including the two Grad-CAM maps, takes about 1.2 s per image on the CPU.
+
+\begin{table}[t]
+\centering
+\caption{Speed and resource usage (single image, ms; RTX 4070 Laptop GPU and Intel i7-13650HX CPU).}
+\label{tab:hiz}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Configuration & GPU (ms) & CPU (ms) & Total params (M) & Trained params (M) \\
+\midrule
+A: CNN + Swin-T & 14.6 & 85.9 & 27.94 & 0.42 \\
+B: CNN + Swin-T + TTA & 43.9 & 257.8 & 27.94 & 0.42 \\
+C: CNN + DINOv2 & 6.9 & 71.5 & 22.05 & 0.42 \\
+D: CNN + DINOv2 + TTA & 20.6 & 214.4 & 22.05 & 0.42 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.65\linewidth]{figures/hiz_dogruluk.png}
+  \caption{Speed--accuracy trade-off: inference time per image on the CPU and balanced accuracy (5 splits, mean $\pm$ std).}
+  \label{fig:hiz}
+\end{figure}

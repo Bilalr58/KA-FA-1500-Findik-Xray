@@ -1,0 +1,35 @@
+\section{Giriş}
+\label{sec:giris}
+
+\subsection{Problem ve motivasyon}
+
+Türkiye dünyanın en büyük fındık üreticisidir ve fındığın piyasa değeri büyük ölçüde iç kalitesine bağlıdır \cite{sportelli2026benchmark}. Fındık içinde görülen çürük, gizli çürük, kokarca böceği (\textit{Halyomorpha halys}) hasarı ve yağ acılaşması gibi kusurlar çoğu zaman kabuğun ya da iç zarın dışından fark edilemez; kokarca böceği hasarının fındık içinin biyoaktif bileşenlerini ve yağ asidi kompozisyonunu değiştirdiği gösterilmiştir \cite{ozdemir2023stinkbug}. Görünür ışıkla çalışan ayıklama sistemleri bu iç kusurları göremediği için tahribatsız iç görüntüleme yöntemlerine ihtiyaç vardır. X-ray radyografisi, ürünün iç yoğunluk farklarını tek bir çekimde görüntüleyebildiği için gıda kalite kontrolünde giderek yaygınlaşmaktadır \cite{tempelaere2023pear,matsui2023avocado,ma2025camellia}. On İkinci Kalkınma Planı da tarımda yapay zekâ ve veriye dayalı akıllı uygulamaların yaygınlaştırılmasını hedefler arasında saymaktadır \cite{sbb2023kalkinma}.
+
+Bu alanda yakın zamanda yayımlanan bir kıyaslama çalışmasında Sportelli ve arkadaşları 799 fındık içinin X-ray görüntüsünü, uzman etiketlerini ve tüm kodlarını açık olarak paylaşmıştır \cite{sportelli2026benchmark,sportelli2026zenodo}. Yazarların en iyi yöntemi, yaklaşık 0,42 milyon parametreli küçük bir evrişimli sinir ağı (CNN) ile ImageNet'te ön eğitilmiş, dondurulmuş bir Swin Transformer'ın \cite{liu2021swin} olasılıklarının ortalamasını alan bir topluluktur ve yeniden değerlendirilmiş etiketlerde beş grup bazlı veri bölmesinde \%86,26\,$\pm$\,1,80 dengeli doğruluğa ulaşmaktadır. Ancak bu çalışmada (i) kusurlu fındıkların yaklaşık beşte biri gözden kaçmakta, (ii) yalnızca ImageNet'te etiketli olarak ön eğitilmiş omurgalar denenmekte, (iii) test zamanında çoğaltma yapılmamakta, (iv) modelin kararı görselleştirilmemekte ve (v) sonuçlar henüz bağımsız bir ekip tarafından tekrarlanmamış bulunmaktadır.
+
+\subsection{İlgili çalışmalar}
+
+\textbf{Gıdada X-ray ile iç kusur tespiti.} Armutta iç bozuklukların X-ray radyografisi ve derin öğrenmeyle bölütlenmesi \cite{tempelaere2023pear}, açıklanabilir derin anomali tespitiyle hat üzerinde saptanması \cite{vandelooverbosch2022pear} ve yumuşak çekirdekli meyvelerde denetimsiz anomali tespiti \cite{tempelaere2024pome} gösterilmiştir. Avokadoda iç çürüğün anlamsal bölütlemeyle bulunması \cite{matsui2023avocado}, kabuklu cevizde iyileştirilmiş Faster R-CNN ile iç kusur tespiti \cite{zhang2023walnut}, ceviz içinde düşük alanlı manyetik rezonansla iç kalite ölçümü \cite{qiu2024walnut} ve kamelya tohumu ile kestanede farklı derin sınıflandırıcıların karşılaştırılması \cite{ma2025camellia} bu yaklaşımın farklı ürünlere taşınabildiğini göstermektedir.
+
+\textbf{Fındıkta görüntü tabanlı kalite sınıflandırma.} Ünal ve Aktaş fındık içlerini görünür ışık görüntüleriyle derin öğrenme kullanarak sınıflandırmıştır \cite{unal2023hazelnut}; ancak görünür ışık iç kusurları yakalayamaz. Yılmaz ve arkadaşları fındık kusurlarını X-ray görüntülerinde bölütleme tabanlı derin öğrenmeyle tespit etmiştir \cite{yilmaz2026hazelnut}. Sportelli ve arkadaşlarının çalışması ise açık veri ve kodla, grup bazlı bölmeler üzerinde tekrarlanabilir bir kıyaslama sunan ilk çalışmadır \cite{sportelli2026benchmark}.
+
+\textbf{Öz-denetimli temel modeller.} DINOv2, etiket kullanmadan 142 milyon görüntülük düzenlenmiş bir veri kümesinde öz-denetimli öğrenmeyle eğitilmiş Vision Transformer \cite{dosovitskiy2020vit} omurgalarıdır ve dondurulmuş özellikleri pek çok görevde doğrusal bir sınıflandırıcıyla güçlü sonuç vermektedir \cite{oquab2023dinov2,darcet2023registers}. Radyoloji kıyaslamalarında \cite{baharoon2023dinov2radiology}, tıbbi görüntü sınıflandırmada \cite{huang2024dinov2medical,huix2023naturaldomain}, gıda tanımada \cite{bianco2026dinov2food} ve jeolojik görüntülerde \cite{brondolo2025dinov2rocks} DINOv2 özelliklerinin ImageNet'te etiketli ön eğitilmiş modellerle rekabet ettiği bildirilmiştir. Öte yandan dondurulmuş temel model gömmelerinin göğüs radyografisinde küçük lezyon sinyalini kaybedebildiği de gösterilmiştir \cite{muthyala2026frozen}; bu nedenle doğal görüntülerde öğrenilen özelliklerin X-ray gıda görüntülerine aktarılıp aktarılamayacağı açık bir sorudur.
+
+\textbf{Test zamanı çoğaltma (TTA).} TTA'da bir test görüntüsünün dönüştürülmüş kopyalarının tahminleri birleştirilir; basit ortalama yaygın bir birleştirme yoludur, öğrenilmiş birleştirme ise ek kazanç sağlayabilir \cite{shanmugam2020tta,sherkatghanad2025baytta}. Ancak TTA'nın tıbbi görüntü sınıflandırmada her zaman yararlı olmadığı, bazen başarımı düşürdüğü de raporlanmıştır \cite{medeiros2026tta}.
+
+\textbf{Açıklanabilir yapay zekâ.} Grad-CAM \cite{selvaraju2020gradcam}, sınıf skorunun ara katman özellik haritalarına göre gradyanlarını kullanarak sınıfa özgü bir ısı haritası üretir. Gıda mühendisliğinde açıklanabilir yapay zekânın hâlâ az kullanıldığı ve bunun model güvenilirliğini sınırladığı belirtilmektedir \cite{arrighi2025xai}; çipura tazeliğinin derin öğrenme ve açıklanabilir yapay zekâ ile tahmini buna örnektir \cite{genc2025seabream}. Göğüs X-ray sınıflandırıcıları üzerine yapılan güncel bir kıyaslama, ısı haritalarının modelin gerçekten nereye baktığını her zaman sadakatle göstermediğini ortaya koymuştur \cite{zain2026cxr}. Makine öğrenmesi tabanlı bilimde veri sızıntısı da tekrarlanabilirlik krizinin başlıca nedenlerinden biridir \cite{kapoor2023leakage}; bu yüzden aynı taramadaki fındıkların eğitim ve test kümelerine dağılmaması önemlidir.
+
+\subsection{Çalışmanın katkıları}
+
+Bu çalışmanın katkıları şunlardır:
+\begin{enumerate}
+  \item Sportelli ve arkadaşlarının en iyi yöntemi, yazarların açık kodu değiştirilmeden ve aynı beş grup bazlı veri bölmesinde, farklı bir donanımda bağımsız olarak tekrarlanmıştır.
+  \item Swin-T omurgası, öz-denetimli dondurulmuş DINOv2 ViT-S/14 omurgasıyla değiştirilmiş ve test zamanında yatay/dikey çevirme çoğaltması eklenmiştir. İki değişikliğin katkısı 4 yapılandırma $\times$ 5 bölmelik (20 deney) bir ablation çalışmasıyla ayrı ayrı ölçülmüştür.
+  \item Sonuçlar dengeli doğruluğun yanında kusur duyarlılığı, yanlış negatif sayısı, ROC-AUC, kusur alt türleri ve McNemar testiyle birlikte raporlanmış; öneri aşamasında belirlenen hipotez karar kuralı uygulanmıştır.
+  \item Üç dal için Grad-CAM ısı haritaları üretilmiş ve ısı haritası enerjisinin fındık silueti içinde kalan payı nicel olarak karşılaştırılmıştır.
+  \item Kullanıcının kendi X-ray görüntüsünü yükleyerek karar, olasılık ve ısı haritası görebildiği bir Gradio prototipi geliştirilmiş; kod, model ağırlıkları ve bölme bazlı sonuçlar açık olarak paylaşılmıştır.
+\end{enumerate}
+
+\subsection{Makalenin organizasyonu}
+
+Bölüm~\ref{sec:yontem} veri setini, temel yöntemi, önerilen değişiklikleri, deney düzenini ve prototip mimarisini anlatmaktadır. Bölüm~\ref{sec:bulgular} tekrarlama, önerilen yöntem, ablation ve hız sonuçlarını; Bölüm~\ref{sec:tartisma} bulguların yorumunu, literatürle karşılaştırmayı, sınırlılıkları ve gelecek çalışmaları; Bölüm~\ref{sec:sonuc} ise sonuçları sunmaktadır.

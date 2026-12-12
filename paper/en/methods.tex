@@ -1,0 +1,65 @@
+\section{Materials and Methods}
+\label{sec:yontem}
+
+The overall workflow of the study is given in Fig.~\ref{fig:akis}: first, the method of the baseline paper was reproduced; then two changes (the backbone and test-time augmentation) were added one at a time and their effects were measured; finally, the proposed method was explained with Grad-CAM and turned into a web prototype.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/sekil1_akis_semasi.png}
+  \caption{Flowchart of the study. Cream-colored boxes are the steps changed or added in this study: the addition of DINOv2 to the backbone branch, test-time augmentation, Grad-CAM and the prototype.}
+  \label{fig:akis}
+\end{figure}
+
+\subsection{Dataset and preprocessing}
+
+This study used the data and code package (version 1.0.0) published by Sportelli et al.\ on Zenodo under the CC BY 4.0 license \cite{sportelli2026zenodo}. The package contains segmented, 224$\times$224-pixel, 8-bit grayscale X-ray images of 799 hazelnut kernels obtained from 101 scan units (\textit{sample\_id}); each scan unit contains at most eight hazelnuts imaged in the same shot. Each hazelnut was assigned by experts to the healthy class or to one of four defect types (stink bug damage, rancidity, hidden rot, rotten). The package offers two label conditions: the initial labels contain 138 healthy / 661 defective hazelnuts, whereas in the expert-reassessed labels, created by re-examining the ambiguous hazelnuts in bags that looked healthy from the outside, 15 hazelnuts were moved to the healthy class and the distribution became 153 / 646. Like the main results of the baseline paper, all results in this study are given with the expert-reassessed labels. The class distribution is shown in Fig.~\ref{fig:dagilim} and example images from each class in Fig.~\ref{fig:ornekler}. The integrity of the downloaded package was checked; it was verified that all 799 images were present and that the label distributions were identical to the published values.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/veri_dagilimi.png}
+  \caption{Class distribution under the expert-reassessed labels. The defective class (red) consists of four subtypes, and the dataset is imbalanced against the healthy class (19.1\% healthy).}
+  \label{fig:dagilim}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{figures/sekil2_ornek_goruntuler.png}
+  \caption{Two example X-ray images for each class from the dataset. The images are taken from the dataset of Sportelli et al.\ \cite{sportelli2026zenodo}.}
+  \label{fig:ornekler}
+\end{figure}
+
+\textbf{Split protocol.} Since hazelnuts imaged in the same scan falling into both the training and the test set can lead to data leakage \cite{kapoor2023leakage}, the splits were made at the scan-unit level. The authors' protocol was applied as is: the scan units were stratified by the majority label in each unit and divided into 70\% training, 15\% validation and 15\% test; under both label conditions, the stratification was computed from the initial labels. Five different split seeds (42, 123, 456, 789, 2024) were used. For example, in split 42 the training, validation and test sets contain 546, 125 and 128 images, respectively.
+
+\textbf{Preprocessing.} The images were kept at a size of 224$\times$224 and converted to tensors. The CNN branch used the single-channel grayscale image normalized with the dataset-specific mean and standard deviation, whereas the Swin-T and DINOv2 branches used the RGB image obtained by replicating the gray channel three times, normalized with the ImageNet mean and standard deviation. During training, only random horizontal and vertical flipping with probability 0.5 was applied, and class imbalance was addressed with a weighted random sampler under which both classes are sampled equally in expectation. No random augmentation was used on the validation and test sets.
+
+\subsection{Baseline method}
+
+In the baseline paper, 7 single models and 10 ensembles were tested, and the best result was given by the probability average of a small CNN and a frozen Swin-T \cite{sportelli2026benchmark}. This is the method reproduced in this study (configuration A).
+
+\textbf{CNN branch.} It consists of four blocks, each containing a 3$\times$3 convolution, batch normalization and ReLU (32, 64, 128 and 256 channels; 2$\times$2 max pooling at the end of the first three blocks and global average pooling in the last block), followed by a fully connected layer with 128 neurons, dropout with a rate of 0.5 and a single output (approximately 0.42 million parameters). Binary cross-entropy loss, AdamW (learning rate $3\times10^{-4}$, weight decay $10^{-4}$) and a schedule that halves the learning rate when the validation performance does not improve for 5 epochs were used.
+
+\textbf{Swin-T branch.} The Swin-T \cite{liu2021swin} backbone pre-trained on ImageNet-1k was frozen, and the classification head was replaced with 0.5 dropout and a single-output linear layer; only this layer is trained. Binary cross-entropy giving 3 times the weight to the defective class, AdamW (learning rate $10^{-3}$, weight decay 0.01) and a cosine-decaying learning rate schedule after 5 warm-up epochs were used.
+
+\textbf{Common training settings and decision threshold.} Both branches were trained for at most 50 epochs with batches of 32 and with the gradient norm clipped at 2. At the end of each epoch, the threshold giving the highest balanced accuracy on the validation set was searched in the range 0.10--0.90 with a step of 0.02; the weights from the epoch in which this value was highest were saved, and training was stopped if there was no improvement for 15 epochs. The ensemble probability is the average of the defect probabilities of the two branches, and the decision threshold of the ensemble is also selected on the validation set with the same rule. The model initialization seed is 42 in all branches.
+
+For the reproduction, the authors' code (data loading, splitting, model definitions, threshold selection and evaluation functions) was imported without modification. The authors' training loop was extended only to record the per-epoch training and validation loss; the steps and the consumption of randomness are identical.
+
+\subsection{Proposed method}
+
+\textbf{Frozen DINOv2 backbone.} In place of the Swin-T branch, the DINOv2 ViT-S/14 backbone \cite{oquab2023dinov2}, trained with self-supervised learning without using labels, was used (21.6 million parameters, 384-dimensional class token). The 224$\times$224 input is divided into 16$\times$16 = 256 tokens with 14-pixel patches, and the position embeddings are resampled to this resolution. The backbone was fully frozen, and the same head as in the Swin-T branch (0.5 dropout + linear layer) was added; the training recipe is exactly the same as for the Swin-T branch. Thus, the only difference between configurations A and C is the backbone.
+
+\textbf{Test-time augmentation.} Because the orientation of the hazelnut in the image is random, horizontal and vertical flipping do not change the class label; moreover, these two transformations are also used in training. In the configurations with TTA, the original, horizontally flipped and vertically flipped copies of each test and validation image were fed to both branches, the three sigmoid probabilities were averaged in each branch, and the ensemble probability was computed from these averages. The decision threshold was re-selected on the TTA validation probabilities. The separate contributions of horizontal and vertical flipping were also measured.
+
+\textbf{Ablation design.} To separate the contributions of the two changes, four configurations were defined: A (CNN + Swin-T, no TTA; baseline method), B (CNN + Swin-T, with TTA), C (CNN + DINOv2, no TTA) and D (CNN + DINOv2, with TTA; proposed method). Each configuration was evaluated on five splits, for a total of 20 experiments.
+
+\textbf{Grad-CAM.} Grad-CAM \cite{selvaraju2020gradcam} maps were produced for each branch. The target layers are the last convolutional layer in the CNN (28$\times$28), the layer normalization at the output of the last stage in Swin-T (7$\times$7), and the first layer normalization of the last block in DINOv2; in DINOv2, the class token was discarded and the remaining 256 patch tokens were reshaped into a 16$\times$16 map. With the binary output, the gradient of the logit was used if the prediction was defective, and the gradient of the negative logit if it was healthy. Since the backbones are frozen, the gradient flag of the parameters was temporarily enabled during explanation to allow gradient flow; the weights were not changed. For a quantitative comparison of the maps, an \textit{in-silhouette energy ratio} was defined: the dark hazelnut silhouette on the white background was found by thresholding, morphological opening and hole filling, and the share of the sum of the heat map values that remains inside the silhouette was computed. For a random map, the expected value of this ratio is the area share of the silhouette in the image.
+
+\subsection{Experimental setup and evaluation metrics}
+
+The experiments were run on a laptop with an NVIDIA GeForce RTX 4070 Laptop GPU (8 GB), an Intel Core i7-13650HX processor and 32 GB of memory, under Windows 11 with Python 3.13, PyTorch 2.10.0 (CUDA 13.0) and torchvision 0.25.0. The DINOv2 weights were used through the timm library and Grad-CAM through the pytorch-grad-cam library. The authors' reference results, in contrast, were produced with an NVIDIA A100 GPU, Ubuntu 20.04, Python 3.12 and CUDA 12.8. cuDNN was run in deterministic mode; in the data loader, a single process was used instead of the authors' 4 worker processes. Because these hardware and software differences change the random flip sequence and the cuDNN kernel selection, exactly identical numbers are not expected.
+
+As in the baseline paper, the primary evaluation metric is balanced accuracy (the mean of healthy recall and defect recall). The secondary metrics are defect recall, healthy recall, the numbers of false negatives (missed defective hazelnuts) and false positives per split, and ROC-AUC. All metrics are given as the mean $\pm$ standard deviation over the five splits. According to the decision rule defined at the proposal stage, a hypothesis was considered supported if the difference was in the same direction in at least four of the five splits and the mean difference was larger than the standard deviation of the differences across splits. Two hypotheses were tested: H1, that CNN + DINOv2 (C) would give a higher balanced accuracy than CNN + Swin-T (A); and H2, that TTA would reduce the number of false negatives for both backbones (B versus A, D versus C). In addition, the errors of the configurations were compared with the exact paired McNemar test \cite{mcnemar1947}. For the speed measurement, the median time of 50 repetitions after warm-up was taken for a single image.
+
+\subsection{Prototype architecture}
+
+The proposed method (D) was made available as a local web application with Gradio. When the user uploads a hazelnut kernel X-ray image, the image is converted to 224$\times$224 grayscale, fed to the CNN and DINOv2 branches in three views (original, horizontal flip and vertical flip), the probabilities are averaged, and a healthy/defective decision is made with the threshold selected on the validation set. The interface shows the decision, the defect probability, the separate probabilities of the two branches, the Grad-CAM heat maps of both branches, the share of the heat map energy inside the silhouette and the processing time. The prototype uses the models trained on split 42 and can also run without a GPU.

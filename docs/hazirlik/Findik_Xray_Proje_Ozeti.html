@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fındık X-ray Projesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f9;
+  --surface: #ffffff;
+  --fg: #17202a;
+  --muted: #5b6875;
+  --line: #d9e0e7;
+  --accent: #8a5a2b;
+  --accent-soft: #f3e9de;
+  --xray: #2f5d7c;
+  --xray-soft: #e3edf4;
+  --ok: #2e7d4f;
+  --warn: #a46412;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #151d25; --fg: #e6ecf1; --muted: #9aa8b5; --line: #263340;
+    --accent: #d49a62; --accent-soft: #2a2016; --xray: #8cc0e0; --xray-soft: #16283a;
+    --ok: #6cc391; --warn: #e0a85a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #151d25; --fg: #e6ecf1; --muted: #9aa8b5; --line: #263340;
+  --accent: #d49a62; --accent-soft: #2a2016; --xray: #8cc0e0; --xray-soft: #16283a;
+  --ok: #6cc391; --warn: #e0a85a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--xray); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+section { display: grid; gap: 14px; }
+.lead { font-size: 1.12rem; color: var(--fg); }
+.muted { color: var(--muted); }
+
+/* başlık */
+header { display: grid; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip.ok { color: var(--ok); border-color: currentColor; }
+.oneliner { background: var(--accent-soft); border-radius: 10px; padding: 16px 18px; font-size: 1.05rem; }
+.oneliner strong { color: var(--accent); }
+
+/* listeler */
+ul.clean { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 65ch; }
+
+/* veri ızgarası */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.stat .v { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--xray); }
+.stat .k { font-size: 0.86rem; color: var(--muted); }
+
+/* sınıf çubukları */
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 3.2rem; gap: 10px; align-items: center; font-size: 0.92rem; }
+.bar .track { height: 10px; background: var(--xray-soft); border-radius: 5px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--xray); border-radius: 5px; }
+.bar .fill.h { background: var(--ok); }
+.bar .n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
+
+/* adımlar */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+ol.steps > li::before { content: counter(s); font-family: var(--font-mono); font-weight: 500; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+ol.steps .body { display: grid; gap: 6px; min-width: 0; }
+.tag { justify-self: start; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--xray-soft); color: var(--xray); }
+.tag.new { background: var(--accent-soft); color: var(--accent); }
+.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.82rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+
+/* tablolar */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--accent-soft); }
+
+/* takvim */
+.timeline { display: grid; gap: 10px; }
+.tl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.tl:first-child { border-top: 0; }
+.tl .d { font-family: var(--font-mono); font-size: 0.88rem; color: var(--accent); }
+.tl .d small { display: block; color: var(--muted); font-size: 0.75rem; }
+.tl .c { display: grid; gap: 4px; min-width: 0; }
+
+/* rol kartları */
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.role { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.role .who { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); }
+
+.todo { background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
+.todo ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.rules { display: grid; gap: 8px; }
+.rule { display: grid; grid-template-columns: 1.2rem 1fr; gap: 8px; font-size: 0.95rem; }
+.rule::before { content: "!"; font-family: var(--font-mono); color: var(--warn); font-weight: 500; }
+.refs { display: grid; gap: 10px; font-size: 0.92rem; }
+.refs div { min-width: 0; overflow-wrap: anywhere; }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 520px) {
+  .tl { grid-template-columns: 1fr; gap: 4px; }
+  .bar { grid-template-columns: minmax(0, 8.5rem) 1fr 2.8rem; }
+  ol.steps > li { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">KA-FA 1500 · Görüntü İşleme dönem projesi</div>
+  <h1>Fındık X-ray Projesi</h1>
+  <div class="chips">
+    <span class="chip ok">Hoca onayladı · çakışma yok</span>
+    <span class="chip">Zorluk: kolay-orta</span>
+    <span class="chip">Ödev 1 son gün: 2 Kasım</span>
+  </div>
+  <p class="oneliner">X-ray görüntüsüne bakıp bir fındığın <strong>sağlam mı kusurlu mu</strong> olduğunu tahmin eden yapay zekâ modelini makaledeki haliyle tekrar kuruyoruz, <strong>daha güçlü bir hazır modelle (DINOv2)</strong> geliştirmeye çalışıyoruz, kararlarını ısı haritasıyla açıklıyoruz ve hepsini bir web arayüzünde gösteriyoruz.</p>
+</header>
+
+<section>
+  <h2>Neden bu konu?</h2>
+  <ul class="clean">
+    <li><strong>Veri ve kod hazır.</strong> Yazarlar 799 görüntüyü, etiketleri ve kendi kodlarını açık paylaşmış. Sıfırdan başlamıyoruz.</li>
+    <li><strong>Veri küçük.</strong> Tamamı 5,9 MB; Google Colab'da rahat çalışır. X-ray cihazı gerekmiyor, görüntüler veri setinde hazır.</li>
+    <li><strong>Türkiye'yle bağı güçlü.</strong> Makale, Türkiye'nin dünyanın en büyük fındık üreticisi olduğunu yazıyor. Yönergede de uygulama alanı 49'un örneği olarak "fındık" geçiyor.</li>
+    <li><strong>Hocanın istediği zincire birebir oturuyor:</strong> tekrarlama, geliştirme, karşılaştırma, ablation ve çalışan prototip.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Veri: ne üzerinde çalışacağız?</h2>
+  <p>Fındıklar makineyle kabuğundan çıkarılmış, sonra her fındık içinin X-ray görüntüsü çekilmiş. Etiketler önce dışarıdan bakılarak verilmiş; dışarıdan sağlam görünenler X-ray'den sonra kesilip içine bakılmış, gizli çürük bulunanlar ayrı sınıfa alınmış.</p>
+  <div class="stats">
+    <div class="stat"><span class="v">799</span><span class="k">fındık içi görüntüsü</span></div>
+    <div class="stat"><span class="v">224×224</span><span class="k">piksel, gri tonlamalı</span></div>
+    <div class="stat"><span class="v">153 / 646</span><span class="k">sağlam / kusurlu</span></div>
+    <div class="stat"><span class="v">101</span><span class="k">tarama birimi (bir taramada en çok 8 fındık)</span></div>
+  </div>
+  <h3>Sınıflar <span class="muted" style="font-weight:400;font-size:0.9rem">(modelin görevi: sağlam mı, kusurlu mu)</span></h3>
+  <div class="bars" role="list">
+    <div class="bar" role="listitem"><span>Kokarca böceği hasarı</span><span class="track"><span class="fill" style="width:100%; display:block"></span></span><span class="n">424</span></div>
+    <div class="bar" role="listitem"><span>Sağlam</span><span class="track"><span class="fill h" style="width:36.1%; display:block"></span></span><span class="n">153</span></div>
+    <div class="bar" role="listitem"><span>Çürük</span><span class="track"><span class="fill" style="width:29.5%; display:block"></span></span><span class="n">125</span></div>
+    <div class="bar" role="listitem"><span>Gizli çürük</span><span class="track"><span class="fill" style="width:16.5%; display:block"></span></span><span class="n">70</span></div>
+    <div class="bar" role="listitem"><span>Yağ acılaşması</span><span class="track"><span class="fill" style="width:6.4%; display:block"></span></span><span class="n">27</span></div>
+  </div>
+  <p class="note">Sağlam dışındaki dört sınıfın hepsi "kusurlu" sayılıyor. Sağlam fındık az olduğu için veri dengesiz; bu yüzden başarıyı "dengeli doğruluk" ile ölçüyoruz.</p>
+</section>
+
+<section>
+  <h2>Temel makale ne yaptı?</h2>
+  <p>İtalyan araştırmacılar (Pisa Üniversitesi ve İtalya Ulusal Araştırma Konseyi, Ferrero işbirliğiyle) 17 farklı model ve model birleşimini denemiş. En iyisi iki modelin tahminlerinin ortalamasını alan birleşim olmuş: kendi tasarladıkları küçük bir CNN ve hazır, dondurulmuş bir Swin Transformer.</p>
+  <div class="stats">
+    <div class="stat"><span class="v">%86,3 ± 1,8</span><span class="k">dengeli doğruluk (5 bölme ortalaması)</span></div>
+    <div class="stat"><span class="v">%79,4</span><span class="k">kusurlu fındığı yakalama</span></div>
+    <div class="stat"><span class="v">%93,1</span><span class="k">sağlam fındığı doğru bilme</span></div>
+  </div>
+  <p class="note">Zayıf nokta: kusurlu fındıkların yaklaşık beşte birini kaçırıyor. Yazarlar da bunun en kritik hata olduğunu söylüyor, çünkü kusurlu fındık satışa gidiyor. Ayrıca makalede modelin kararını açıklayan bir ısı haritası yok.</p>
+</section>
+
+<section>
+  <h2>Bizim yapacaklarımız</h2>
+  <ol class="steps">
+    <li><div class="body">
+      <span class="tag">Tekrarlama</span>
+      <h3>Makaledeki sonucu kendimiz elde etmek</h3>
+      <p>Yazarların kodunu Colab'da aynı 5 veri bölmesiyle çalıştırıp %86,3'e yakın bir sonuç alacağız. Tam tutmazsa farkı raporlarız; yönerge zaten "bizim tekrarladığımız sonuç" diye ayrı bir sütun istiyor.</p>
+    </div></li>
+    <li><div class="body">
+      <span class="tag new">Yeni algoritma</span>
+      <h3>Swin yerine DINOv2</h3>
+      <p>DINOv2, Meta'nın 2023'te yayınladığı, <strong>etiketsiz verilerle kendi kendine</strong> eğitilmiş hazır bir görüntü modeli. Yazarları, çıkardığı özelliklerin ince ayar yapmadan farklı görüntü türlerinde işe yaradığını söylüyor. Biz onu dondurup üstüne tek bir sınıflandırma katmanı ekleyeceğiz.</p>
+      <pre>model = torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14')</pre>
+      <p class="note">Neden mantıklı: Fındık makalesi, ImageNet'te etiketlerle eğitilmiş modellerin X-ray görüntülerine tam uymayabileceğini kendisi tartışıyor. Biz bu soruyu test ediyoruz.</p>
+    </div></li>
+    <li><div class="body">
+      <span class="tag new">Küçük ekleme</span>
+      <h3>Test sırasında çevirme (TTA)</h3>
+      <p>Her test görüntüsünü orijinal, yatay çevrilmiş ve dikey çevrilmiş haliyle modele verip tahminlerin ortalamasını alacağız. Makale çevirmeyi eğitimde kullanıyor ama testte kullanmıyor. Birkaç satır kod.</p>
+    </div></li>
+    <li><div class="body">
+      <span class="tag new">Açıklama</span>
+      <h3>Grad-CAM ısı haritası</h3>
+      <p>Model "kusurlu" dediğinde fındığın hangi bölgesine baktığını renkli bir haritayla göstereceğiz. Swin ve DINOv2'nin baktığı yerleri yan yana koyacağız.</p>
+      <p class="note">Sınırı: veri setinde kusurun yerini gösteren işaretleme yok. Isı haritası "modelin baktığı yer" olarak sunulacak, "kusurun yeri" diye değil.</p>
+    </div></li>
+    <li><div class="body">
+      <span class="tag">Karşılaştırma</span>
+      <h3>Karşılaştırma ve ablation tablosu</h3>
+      <p>Her deneyi aynı 5 bölmede çalıştırıp hangi değişikliğin ne kadar katkı sağladığını göstereceğiz.</p>
+    </div></li>
+    <li><div class="body">
+      <span class="tag">Prototip</span>
+      <h3>Gradio web arayüzü</h3>
+      <p>Fındık X-ray görüntüsü yüklenince ekranda kararı (sağlam / kusurlu), kusur olasılığını ve ısı haritasını gösteren basit bir sayfa. Laptopta çalışacak, sunumda canlı göstereceğiz. Elimizde X-ray cihazı olmadığı için demo, modelin eğitimde görmediği test görüntüleriyle yapılacak.</p>
+    </div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Ablation planı</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Deney</th><th>Ne var</th><th>Ölçülen</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A · Temel</td><td>Makaledeki CNN + dondurulmuş Swin</td><td>dengeli doğruluk, kusur yakalama, hatalar</td></tr>
+      <tr><td class="mono">B</td><td>A + test sırasında çevirme</td><td>aynı</td></tr>
+      <tr><td class="mono">C</td><td>CNN + dondurulmuş DINOv2</td><td>aynı</td></tr>
+      <tr class="hl"><td class="mono">D · Önerilen</td><td>C + test sırasında çevirme</td><td>aynı</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">DINOv2'nin daha iyi çıkacağını önceden garanti etmiyoruz. Yönerge sonucun iyi çıkmasını değil, ölçülüp dürüstçe raporlanmasını istiyor. Kötü çıkarsa bu da "genel amaçlı modeller X-ray'e kolayca aktarılamıyor" bulgusu olarak makaleye girer.</p>
+  <h3>Makale için çıkacak grafikler (en az 7 isteniyor)</h3>
+  <ul class="clean">
+    <li>Veri setindeki sınıf dağılımı</li>
+    <li>Eğitim ve doğrulama kayıp eğrileri</li>
+    <li>Karmaşıklık matrisi</li>
+    <li>ROC eğrisi</li>
+    <li>Yöntem karşılaştırma sütun grafiği (makale / bizim tekrar / geliştirilmiş)</li>
+    <li>Ablation grafiği (A-D)</li>
+    <li>5 bölmede bölme bazlı başarı</li>
+    <li>Grad-CAM örnekleri: Swin ve DINOv2 yan yana</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Bilerek yapmayacaklarımız</h2>
+  <p>İşi kontrol altında tutmak için kapsamı sabitledik: dikkat (attention) modülü, üçüncü model, beş sınıflı sınıflandırma gibi ek fikirler bu projede yok. Zaman kalırsa ek deney olarak konuşuruz.</p>
+</section>
+
+<section>
+  <h2>Teslimler</h2>
+  <div class="timeline">
+    <div class="tl"><div class="d">2 Kasım<small>Ödev 1</small></div><div class="c"><h3>Proje önerisi (.docx)</h3><p class="muted">Kapak, Türkçe + İngilizce özet, en az 15 DOI'li kaynak, yöntem, iş-zaman çizelgesi, görev dağılımı, riskler, yaygın etki, bütçe.</p></div></div>
+    <div class="tl"><div class="d">4 Aralık<small>Ödev 2</small></div><div class="c"><h3>Deneyler ve prototip</h3><p class="muted">Deney raporu (.docx), GitHub linki (README'li), 2-3 dakikalık demo videosu, derste canlı sunum.</p></div></div>
+    <div class="tl"><div class="d">4 Ocak<small>Makale · yıl hocaya soruldu</small></div><div class="c"><h3>Makale</h3><p class="muted">Elsevier elsarticle LaTeX şablonu, IMRAD yapısı, en az 7 grafik, BibTeX kaynakça, yazar katkıları ve yapay zekâ kullanım beyanı.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Görev dağılımı (öneri)</h2>
+  <div class="roles">
+    <div class="role"><span class="who">Üye 1 · Yazım</span><h3>Literatür ve metin</h3><p class="muted">Kaynak taraması, DOI kontrolü, öneri dosyası ve makale metni.</p></div>
+    <div class="role"><span class="who">Üye 2 · Tekrarlama</span><h3>Makaledeki sonuç</h3><p class="muted">Yazarların kodunu Colab'da çalıştırıp sonuçları tabloya geçirmek.</p></div>
+    <div class="role"><span class="who">Üye 3 · Deneyler</span><h3>DINOv2, TTA, Grad-CAM</h3><p class="muted">Yeni deneyleri çalıştırmak, ablation tablosu ve grafikler.</p></div>
+    <div class="role"><span class="who">Üye 4 · Prototip</span><h3>Arayüz ve sunum</h3><p class="muted">Gradio arayüzü, GitHub sayfası, demo videosu.</p></div>
+  </div>
+  <p class="note">Asıl iş deneyleri çalıştırmak, sonuçları kontrol etmek ve yazmak. Rolleri aramızda konuşup netleştirelim.</p>
+</section>
+
+<section>
+  <h2>Unutmayalım</h2>
+  <div class="rules">
+    <div class="rule"><span>Tüm kaynaklar gerçek ve DOI ile doğrulanabilir olmalı. Uydurma kaynak çıkarsa o bölümün puanı sıfırlanıyor.</span></div>
+    <div class="rule"><span>Yapay zekâ kullanabiliriz ama nerede ve nasıl kullandığımızı raporda yazmak zorundayız.</span></div>
+    <div class="rule"><span>Dosyaları BYS'ye takım sorumlusu yüklüyor.</span></div>
+    <div class="rule"><span>Sonuçları her zaman 5 bölmenin ortalaması ± standart sapma olarak veriyoruz; tek bölmeye güvenmiyoruz, çünkü veri az.</span></div>
+  </div>
+</section>
+
+<section class="todo">
+  <h2>Şimdi senden istenenler</h2>
+  <ul>
+    <li>Adın ve öğrenci numaran (Ödev 1 kapağı için)</li>
+    <li>Takım sorumlusu kim olsun?</li>
+    <li>Görev dağılımında hangi rolü istiyorsun?</li>
+    <li>Colab için bir Google hesabın hazır olsun; ortak bir Drive klasörü açacağız</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Kaynaklar</h2>
+  <div class="refs">
+    <div><strong>Temel makale:</strong> Sportelli, G. ve ark. "Automated binary classification of hazelnut X-ray images: A deep-learning benchmark for quality assessment", arXiv:2608.11759 (2026) · <a href="https://arxiv.org/abs/2608.11759">arxiv.org/abs/2608.11759</a></div>
+    <div><strong>Veri seti ve kod (Zenodo):</strong> <a href="https://doi.org/10.5281/zenodo.21739932">doi.org/10.5281/zenodo.21739932</a></div>
+    <div><strong>DINOv2:</strong> Oquab, M. ve ark. "DINOv2: Learning Robust Visual Features without Supervision", arXiv:2304.07193 (2023) · <a href="https://arxiv.org/abs/2304.07193">arxiv.org/abs/2304.07193</a> · kod: <a href="https://github.com/facebookresearch/dinov2">github.com/facebookresearch/dinov2</a></div>
+  </div>
+</section>
+
+<footer>KA-FA 1500 · Görüntü İşleme · Hazırlanma: 22 Ekim 2026</footer>
+
+</div>
+</body>
+</html>

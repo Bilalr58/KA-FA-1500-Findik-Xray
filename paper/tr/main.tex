@@ -1,0 +1,69 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[turkish,shorthands=:!]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\journal{Görüntü İşleme Dersi Dönem Projesi}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{X-ray Görüntülerinden Fındık İçi Kusurlarının Öz-Denetimli Temel Model (DINOv2) ile Sınıflandırılması ve Model Kararlarının Grad-CAM ile Açıklanması}
+
+\author{Yusuf Arı}
+\author{Bilal Kuruçay}
+\author{Hazal Küçükyeğen}
+\author{Bulut Yüksel}
+\affiliation{organization={Sakarya Uygulamalı Bilimler Üniversitesi, Teknoloji Fakültesi, Bilgisayar Mühendisliği Bölümü},
+            city={Sakarya},
+            country={Türkiye}}
+
+\begin{abstract}
+Fındık içindeki çürük, gizli çürük, kokarca böceği hasarı ve yağ acılaşması gibi kusurlar dışarıdan görülemediği için tahribatsız X-ray görüntüleme ile tespit edilmeleri gerekir. Bu çalışmada, 799 fındık içi X-ray görüntüsünden oluşan açık bir kıyaslamanın en iyi yöntemi (küçük bir CNN ile dondurulmuş Swin-T'nin olasılık ortalaması) yazarların kodu ve aynı beş grup bazlı veri bölmesiyle bağımsız olarak tekrarlanmış, ardından Swin-T yerine öz-denetimli dondurulmuş DINOv2 ViT-S/14 omurgası ve test zamanı yatay/dikey çevirme çoğaltması (TTA) önerilmiştir. İki değişikliğin katkısı 4 yapılandırma $\times$ 5 bölmelik bir ablation çalışmasıyla ölçülmüş, kararlar Grad-CAM ile açıklanmış ve bir Gradio prototipi geliştirilmiştir. Tekrarlanan temel yöntem \%86,47\,$\pm$\,3,32 dengeli doğruluk vermiş ve makaledeki \%86,26\,$\pm$\,1,80 sonucunu doğrulamıştır. Önerilen yöntem \%85,29\,$\pm$\,2,07 dengeli doğrulukla temel yöntemi geçememiş; daha az yanlış alarm (bölme başına 1,0), daha düşük bölmeler arası değişkenlik ve GPU'da yaklaşık iki kat daha hızlı bir omurga sunmuş, ancak daha fazla kusurlu fındığı kaçırmıştır. DINOv2 tek başına Swin-T ile eşdeğer sonuç vermiş, fakat CNN ile birleştirildiğinde kaçırılan kusurları daha az telafi etmiştir. TTA, DINOv2'li toplulukta beş bölmenin dördünde dengeli doğruluğu artırmıştır. Grad-CAM haritalarının enerjisinin \%48--55'i, görüntünün yalnızca \%22'sini kaplayan fındık silueti içinde kalmıştır. Sonuçlar, öz-denetimli temel modellerin X-ray gıda görüntülerinde etiketli ön eğitilmiş modellerin yerini doğrudan alamayabileceğini ve küçük veri setlerinde çok bölmeli, kusur türüne göre ayrıştırılmış değerlendirmenin gerekli olduğunu göstermektedir.
+\end{abstract}
+
+\begin{keyword}
+Fındık \sep X-ray görüntüleme \sep Gıda kalite kontrolü \sep DINOv2 \sep Test zamanı çoğaltma \sep Grad-CAM
+\end{keyword}
+
+\begin{highlights}
+\item Fındık X-ray kıyaslamasının en iyi yöntemi bağımsız olarak tekrarlandı (\%86,5).
+\item Dondurulmuş DINOv2, CNN topluluğunda Swin-T'yi geçemedi; tek başına eşdeğerdi.
+\item Test zamanı çevirme, DINOv2 topluluğunu 5 bölmenin 4'ünde iyileştirdi.
+\item Önerilen yöntem yanlış alarmları ve değişkenliği azalttı, daha çok kusur kaçırdı.
+\item Grad-CAM haritaları fındık silueti içine rastgeleden 2,3--2,5 kat fazla odaklandı.
+\end{highlights}
+
+\end{frontmatter}
+
+\input{giris}
+\input{yontem}
+\input{bulgular}
+\input{tartisma}
+
+\section*{Beyanlar}
+
+\textbf{Yazar katkıları (CRediT).}
+\textbf{Yusuf Arı:} Metodoloji, Yazılım (veri indirme, temel yöntemin tekrarlanması, eğitim döngüsü, test zamanı çoğaltma), Biçimsel analiz (istatistiksel testler, ROC eğrileri, karmaşıklık matrisleri), Yazım -- inceleme ve düzenleme.
+\textbf{Bilal Kuruçay:} Kavramsallaştırma, Yazılım (Grad-CAM, analiz ve grafikler), Görselleştirme, Biçimsel analiz (kusur alt türü ve tamamlayıcılık analizi), Proje yönetimi, Yazım -- özgün taslak.
+\textbf{Hazal Küçükyeğen:} Yazılım (DINOv2 omurgası), Araştırma (ablation deneyleri), Görselleştirme (ablation ve bölme bazlı grafikler), Doğrulama, Yazım -- özgün taslak (yöntem).
+\textbf{Bulut Yüksel:} Yazılım (Gradio prototipi), Kaynaklar (GitHub deposu, kurulum), Biçimsel analiz (hız ve bellek ölçümü), Görselleştirme (yöntem karşılaştırma grafiği), Yazım -- inceleme ve düzenleme.
+
+\textbf{Yapay zekâ kullanım beyanı.} Bu çalışmada deney ve analiz kodlarının yazımında, grafiklerin üretilmesinde, makale metninin taslağının hazırlanmasında ve İngilizce sürüme çevirisinde yapay zekâ destekli bir kodlama ve yazım asistanı (Anthropic Claude) kullanılmıştır. Konu, yöntem, hipotezler ve deney tasarımı Ödev 1 önerisinde ekip tarafından belirlenmiştir. Makaledeki tüm sayısal sonuçlar, depodaki kodun ekip bilgisayarında çalıştırılmasıyla üretilmiş ve sonuç dosyalarından alınmıştır; hiçbir sonuç yapay zekâ tarafından üretilmemiş ya da tahmin edilmemiştir. Kaynaklar Ödev 1 önerisindeki doğrulanmış listeden alınmıştır. Ekip tüm metni, kodu ve sonuçları incelemiş ve içerikten sorumludur.
+
+\textbf{Veri ve kod erişilebilirliği.} Bu çalışmanın tüm kodları, eğitilmiş model ağırlıkları, bölme bazlı sonuçlar ve grafikler \url{https://github.com/Bilalr58/KA-FA-1500-Findik-Xray} adresindeki GitHub deposundadır; depodaki README kurulum ve çalıştırma adımlarını içermektedir. Veri seti Sportelli ve arkadaşları tarafından Zenodo'da CC BY 4.0 lisansıyla yayımlanmıştır (\url{https://doi.org/10.5281/zenodo.21739932}) \cite{sportelli2026zenodo} ve depodaki betikle indirilir.
+
+\textbf{Teşekkür.} Danışmanımız Dr. Öğr. Üyesi Emin Güney'e yönlendirmeleri için, Sportelli ve arkadaşlarına veri ve kodlarını açık olarak paylaştıkları için teşekkür ederiz.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

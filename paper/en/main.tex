@@ -1,0 +1,69 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\journal{Image Processing Course Term Project}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Classification of Internal Hazelnut Defects from X-ray Images with a Self-Supervised Foundation Model (DINOv2) and Explanation of Model Decisions with Grad-CAM}
+
+\author{Yusuf Arı}
+\author{Bilal Kuruçay}
+\author{Hazal Küçükyeğen}
+\author{Bulut Yüksel}
+\affiliation{organization={Sakarya University of Applied Sciences, Faculty of Technology, Department of Computer Engineering},
+            city={Sakarya},
+            country={Türkiye}}
+
+\begin{abstract}
+Internal hazelnut defects such as rot, hidden rot, stink bug damage and rancidity are invisible from the outside and must be detected with non-destructive X-ray imaging. In this study, the best method of an open benchmark of 799 hazelnut kernel X-ray images (probability averaging of a small CNN and a frozen Swin-T) was independently reproduced with the authors' code and the same five group-wise data splits; we then proposed replacing Swin-T with a self-supervised frozen DINOv2 ViT-S/14 backbone and adding horizontal/vertical flip test-time augmentation (TTA). The contribution of the two changes was measured with a 4 configurations $\times$ 5 splits ablation study, decisions were explained with Grad-CAM, and a Gradio prototype was developed. The reproduced baseline yielded 86.47\,$\pm$\,3.32\% balanced accuracy, confirming the paper's 86.26\,$\pm$\,1.80\%. With 85.29\,$\pm$\,2.07\% balanced accuracy, the proposed method did not surpass the baseline; it offered fewer false alarms (1.0 per split), lower between-split variability and a backbone about twice as fast on the GPU, but missed more defective hazelnuts. DINOv2 alone performed on par with Swin-T, but when combined with the CNN it compensated less for missed defects. TTA increased balanced accuracy in four of five splits for the DINOv2 ensemble. Of the Grad-CAM map energy, 48--55\% remained inside the hazelnut silhouette, which covers only 22\% of the image. The results show that self-supervised foundation models may not directly replace label-supervised pre-trained models on X-ray food images and that multi-split evaluation broken down by defect type is necessary on small datasets.
+\end{abstract}
+
+\begin{keyword}
+Hazelnut \sep X-ray imaging \sep Food quality control \sep DINOv2 \sep Test-time augmentation \sep Grad-CAM
+\end{keyword}
+
+\begin{highlights}
+\item The best method of a hazelnut X-ray benchmark was independently reproduced (86.5\%).
+\item Frozen DINOv2 did not outperform Swin-T in the CNN ensemble; alone it was on par.
+\item Test-time flipping improved the DINOv2 ensemble in 4 of 5 splits.
+\item The proposed method reduced false alarms and variability but missed more defects.
+\item Grad-CAM maps focused on the hazelnut silhouette 2.3--2.5 times more than chance.
+\end{highlights}
+
+\end{frontmatter}
+
+\input{introduction}
+\input{methods}
+\input{results}
+\input{discussion}
+
+\section*{Declarations}
+
+\textbf{Author contributions (CRediT).}
+\textbf{Yusuf Arı:} Methodology, Software (data download, reproduction of the baseline method, training loop, test-time augmentation), Formal analysis (statistical tests, ROC curves, confusion matrices), Writing -- review and editing.
+\textbf{Bilal Kuruçay:} Conceptualization, Software (Grad-CAM, analysis and plots), Visualization, Formal analysis (defect subtype and complementarity analysis), Project administration, Writing -- original draft.
+\textbf{Hazal Küçükyeğen:} Software (DINOv2 backbone), Investigation (ablation experiments), Visualization (ablation and per-split plots), Validation, Writing -- original draft (methods).
+\textbf{Bulut Yüksel:} Software (Gradio prototype), Resources (GitHub repository, installation), Formal analysis (speed and memory measurement), Visualization (method comparison plot), Writing -- review and editing.
+
+\textbf{Declaration of generative AI use.} In this work, an AI-assisted coding and writing assistant (Anthropic Claude) was used for writing the experiment and analysis code, producing the figures, preparing the draft of the manuscript text and translating it into the English version. The topic, method, hypotheses and experimental design were defined by the team in the Assignment 1 proposal. All numerical results in the paper were produced by running the code in the repository on the team's computer and were taken from the result files; no result was generated or estimated by AI. The references were taken from the verified list in the Assignment 1 proposal. The team has reviewed all text, code and results and is responsible for the content.
+
+\textbf{Data and code availability.} All code, trained model weights, split-wise results and figures of this study are available in the GitHub repository at \url{https://github.com/Bilalr58/KA-FA-1500-Findik-Xray}; the README in the repository contains the installation and execution steps. The dataset was published by Sportelli et al.\ on Zenodo under the CC BY 4.0 license (\url{https://doi.org/10.5281/zenodo.21739932}) \cite{sportelli2026zenodo} and is downloaded with the script in the repository.
+
+\textbf{Acknowledgements.} We thank our advisor Asst.\ Prof.\ Emin Güney for his guidance, and Sportelli et al.\ for openly sharing their data and code.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,17 @@
+\textbf{Grad-CAM ile açıklama.} Şekil~\ref{fig:gradcam}, 42 numaralı bölmenin test kümesinden doğru ve yanlış sınıflandırılmış örnekler için üç dalın ısı haritalarını göstermektedir. Kusurlu tahminlerde üç dal da fındığın içine odaklanmaktadır: CNN fındığın kenar ve iç bölgelerini, Swin-T 7$\times$7 çözünürlüğü nedeniyle fındığın büyük kısmını kaplayan kaba bir bölgeyi, DINOv2 ise iç yapıdaki daha küçük ve yoğun bölgeleri vurgulamaktadır. Sağlam tahminlerde DINOv2 haritaları belirgin biçimde dağınıktır ve arka plandaki belirteçlere de yayılmaktadır.
+
+Beş bölmenin test kümelerindeki 637 görüntünün tamamı için hesaplanan siluet içi enerji oranları Şekil~\ref{fig:enerji}'de verilmiştir. Fındık silueti görüntünün ortalama \%21,6'sını kaplarken ısı haritası enerjisinin siluet içinde kalan payı ortalama CNN'de \%50,6, Swin-T'de \%55,1 ve DINOv2'de \%48,1'dir; yani üç dal da fındığa rastgele bir haritanın yaklaşık 2,3--2,5 katı odaklanmaktadır. Oran, görüntülerin CNN'de \%68,9'unda, Swin-T'de \%90,7'sinde ve DINOv2'de \%86,2'sinde alan payından büyüktür. Swin-T'de 14 görüntüde Grad-CAM haritası tamamen sıfır çıktığından bu görüntüler oran hesabına katılmamıştır. Gerçek sınıfa göre bakıldığında CNN ve Swin-T sağlam fındıklarda çok yüksek, kusurlu fındıklarda daha düşük oranlar vermektedir (CNN: \%91,9'a karşı \%39,4; Swin-T: \%79,6'ya karşı \%48,3). DINOv2'nin oranı ise iki sınıfta da benzerdir (\%48,6 ve \%48,0). CNN'in çürük fındıklarda düşük oran vermesi (\%28,5), çürük fındığın genel koyuluğu ve kenar biçimi gibi siluet sınırındaki özelliklerden de yararlandığını düşündürmektedir.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.64\linewidth]{figures/gradcam_ornekler.png}
+  \caption{42 numaralı bölmenin test kümesinden örnekler için Grad-CAM ısı haritaları (her türden iki örnek). Sol sütunda tahmin türü (TP, TN, FN, FP), uzman etiketine göre fındığın sınıfı ve önerilen yöntemin (D) kusur olasılığı verilmiştir. Haritalar D'nin tahmin ettiği sınıf için üretilmiştir; kırmızı bölgeler karara en çok katkı veren bölgelerdir.}
+  \label{fig:gradcam}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/gradcam_enerji.png}
+  \caption{Grad-CAM ısı haritası enerjisinin fındık silueti içinde kalan payı (637 test görüntüsü). Kesikli çizgi siluetin görüntüdeki ortalama alan payıdır, yani rastgele bir haritanın beklenen değeridir.}
+  \label{fig:enerji}
+\end{figure}
