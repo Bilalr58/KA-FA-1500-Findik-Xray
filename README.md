@@ -8,6 +8,8 @@ Görüntü İşleme dersi dönem projesi. X-ray görüntülerinden fındık içl
 
 **Alanlar:** Teknik 1 (Sınıflandırma ve özellik çıkarımı) + 7 (Açıklanabilir yapay zekâ) · Uygulama 49 (Gıda Güvenliği ve Kalitesi)
 
+**Demo videosu:** [Google Drive](https://drive.google.com/drive/folders/1mNoFrV-3UNM1kW6ZEaE9o2VYm89nVVJi)
+
 ## Ekip
 
 | Üye | Numara | GitHub | Sorumlu olduğu kısım | Kod |

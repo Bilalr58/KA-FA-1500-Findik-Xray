@@ -27,6 +27,7 @@ CIKTI = ortak.REPO / "docs" / "odev2" / "Odev2_Deney_Raporu_KA-FA_1500.docx"
 TAB = ortak.RESULTS_DIR / "tablolar"
 FIG = ortak.FIG_DIR
 GITHUB = "https://github.com/Bilalr58/KA-FA-1500-Findik-Xray"
+VIDEO = "https://drive.google.com/drive/folders/1mNoFrV-3UNM1kW6ZEaE9o2VYm89nVVJi"
 DAL_ADI = {"cnn": "CNN", "cnn_tta": "CNN + TTA", "swin": "Swin-T (dondurulmuş)", "swin_tta": "Swin-T + TTA",
            "dinov2": "DINOv2 (dondurulmuş)", "dinov2_tta": "DINOv2 + TTA"}
 
@@ -110,10 +111,7 @@ def main():
               "Bilgisayar Mühendisliği").font.size = Pt(9)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run(f"GitHub: {GITHUB}   ·   Demo videosu: ").font.size = Pt(9)
-    r = p.add_run("[DEMO VİDEOSU LİNKİ]")
-    r.font.size = Pt(9)
-    r.bold = True
+    p.add_run(f"GitHub: {GITHUB}\nDemo videosu: {VIDEO}").font.size = Pt(9)
 
     for blok in yorum.split("\n## "):
         satirlar = blok.strip().splitlines()
