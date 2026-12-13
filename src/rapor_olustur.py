@@ -10,6 +10,7 @@ Kullanım: python src/rapor_olustur.py
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -149,6 +150,13 @@ def main():
                     doc.add_paragraph(madde[2:].strip(), style="List Bullet")
             else:
                 doc.add_paragraph(par.replace("\n", " "))
+
+    ozellik = doc.core_properties
+    ozellik.author = "KA-FA 1500"
+    ozellik.last_modified_by = "KA-FA 1500"
+    ozellik.title = "Ödev 2 Deney Raporu"
+    ozellik.comments = ""
+    ozellik.created = ozellik.modified = datetime.now()
 
     CIKTI.parent.mkdir(parents=True, exist_ok=True)
     doc.save(CIKTI)

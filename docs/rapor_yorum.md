@@ -61,4 +61,4 @@ Gradio ile yazılan arayüz (app/app.py) bir fındık X-ray görüntüsü yükle
 
 Tüm kod, eğitilmiş model ağırlıkları ve sonuçlar GitHub deposundadır. Kurulum ve çalıştırma adımları depodaki README dosyasında verilmiştir. Kısaca: python src/veri_indir.py (veri), python src/deneyler.py (20 deney), python src/analiz.py (tablolar ve grafikler), python src/gradcam.py (Grad-CAM analizi), python app/app.py (prototip).
 
-Yapay zekâ kullanımı: Kodların ve metinlerin hazırlanmasında yapay zekâ destekli bir asistan (Anthropic Claude) kullanılmıştır. Rapordaki tüm sayılar depodaki kodun çalıştırılmasıyla üretilmiş sonuç dosyalarından otomatik olarak alınmıştır.
+Yapay zekâ kullanımı: Kodların ve metinlerin hazırlanmasında yapay zekâ destekli bir asistan kullanılmıştır. Rapordaki tüm sayılar depodaki kodun çalıştırılmasıyla üretilmiş sonuç dosyalarından otomatik olarak alınmıştır.
